@@ -39,6 +39,7 @@ from marl_agents.evaluation.metrics import (
     detection_metrics,
     hit_at_k,
     ndcg_at_k,
+    precision_at_k,
     recall_at_k,
     reciprocal_rank,
     roc_auc,
@@ -642,12 +643,14 @@ def run_retrieval(
     def evaluate(rank_fn: Callable[[Chunk], list[str]]) -> dict[str, float]:
         agg: dict[str, float] = {f"recall@{k}": 0.0 for k in ks}
         agg.update({f"hit@{k}": 0.0 for k in ks})
+        agg.update({f"precision@{k}": 0.0 for k in ks})
         agg.update({"mrr": 0.0, "ndcg@10": 0.0})
         for q, rel in queries:
             ranked = rank_fn(q)
             for k in ks:
                 agg[f"recall@{k}"] += recall_at_k(ranked, rel, k)
                 agg[f"hit@{k}"] += hit_at_k(ranked, rel, k)
+                agg[f"precision@{k}"] += precision_at_k(ranked, rel, k)
             agg["mrr"] += reciprocal_rank(ranked, rel)
             agg["ndcg@10"] += ndcg_at_k(ranked, rel, 10)
         n = max(len(queries), 1)
