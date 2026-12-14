@@ -21,6 +21,9 @@ class AggregatedFinding(BaseModel):
     finding: Finding
     raised_by: list[str] = Field(description="Agents that reported this issue, e.g. code_review.")
     merged_ids: list[str] = Field(default_factory=list, description="Original finding ids.")
+    members: list[tuple[str, str]] = Field(
+        default_factory=list, description="(agent, original finding id) of every merged input."
+    )
 
 
 class AggregationSummary(BaseModel):
@@ -72,6 +75,7 @@ def _merge(primary: AggregatedFinding, other: Finding, agent: str) -> Aggregated
         finding=merged,
         raised_by=list(dict.fromkeys([*primary.raised_by, agent])),
         merged_ids=[*primary.merged_ids, other.id],
+        members=[*primary.members, (agent, other.id)],
     )
 
 
@@ -84,7 +88,11 @@ def aggregate(results: dict[str, list[Finding]], id_prefix: str = "AG") -> Aggre
     for agent, f in items:
         match = next((c for c in clusters if same_issue(c.finding, f)), None)
         if match is None:
-            clusters.append(AggregatedFinding(finding=f, raised_by=[agent], merged_ids=[f.id]))
+            clusters.append(
+                AggregatedFinding(
+                    finding=f, raised_by=[agent], merged_ids=[f.id], members=[(agent, f.id)]
+                )
+            )
         else:
             clusters[clusters.index(match)] = _merge(match, f, agent)
             merged += 1

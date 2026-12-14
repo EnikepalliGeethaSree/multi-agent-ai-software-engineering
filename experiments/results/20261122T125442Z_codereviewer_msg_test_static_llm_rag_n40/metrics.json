@@ -1,0 +1,217 @@
+{
+  "task": "msg",
+  "n_samples": 40,
+  "n_evaluated": 40,
+  "n_failed": 0,
+  "failure_reasons": {},
+  "seconds": 240.9,
+  "findings_per_sample": 1.3,
+  "timing": {
+    "total_sec": {
+      "n": 40,
+      "mean": 47.1103,
+      "median": 28.2753,
+      "min": 10.7937,
+      "max": 134.2085
+    },
+    "static_analysis_sec": {
+      "n": 40,
+      "mean": 0.389,
+      "median": 0.2289,
+      "min": 0.052,
+      "max": 2.3285
+    },
+    "rag_sec": {
+      "n": 40,
+      "mean": 40.2927,
+      "median": 20.838,
+      "min": 6.7858,
+      "max": 123.2236
+    },
+    "llm_inference_sec": {
+      "n": 40,
+      "mean": 6.0239,
+      "median": 5.5072,
+      "min": 2.3393,
+      "max": 18.8571
+    },
+    "validation_sec": {
+      "n": 40,
+      "mean": 0.0137,
+      "median": 0.0057,
+      "min": 0.0001,
+      "max": 0.2341
+    },
+    "other_sec": {
+      "n": 40,
+      "mean": 0.391,
+      "median": 0.1137,
+      "min": 0.0286,
+      "max": 4.2403
+    },
+    "llm_rate_limit_wait_sec": {
+      "n": 40,
+      "mean": 0.0,
+      "median": 0.0,
+      "min": 0.0,
+      "max": 0.0
+    },
+    "conditions": {
+      "samples": 40,
+      "workers": 8,
+      "note": "per-sample review time; samples ran concurrently on `workers` workers"
+    }
+  },
+  "finding_categories": {
+    "quality": 10,
+    "standards": 12,
+    "bug": 15,
+    "edge_case": 5,
+    "security": 3,
+    "error_handling": 2,
+    "documentation": 2,
+    "maintainability": 3
+  },
+  "finding_rules_top20": {
+    "llm": 17,
+    "F821": 11,
+    "F401": 9,
+    "E703": 5,
+    "AST-MISSING-DOCSTRING": 2,
+    "E731": 2,
+    "F405": 2,
+    "S105": 1,
+    "B006": 1,
+    "E722": 1,
+    "AST-LONG-FUNCTION": 1
+  },
+  "llm_work": {
+    "mean_calls": 1.45,
+    "mean_input_tokens": 4222.7,
+    "mean_output_tokens": 1850.4,
+    "mean_total_sec": 47.11
+  },
+  "llm_funnel": {
+    "llm_items_schema_invalid": 0,
+    "llm_findings_raw": 66,
+    "llm_findings_valid": 29,
+    "llm_findings_actionable": 29,
+    "vague_dropped": 0,
+    "llm_findings_after_dedupe": 29,
+    "llm_rejected_by_reason": {
+      "outside_scope": 37
+    }
+  },
+  "comment_coverage": 0.65,
+  "text_metrics": {
+    "title": {
+      "bleu4_smoothed": 0.845,
+      "rouge_l": 2.664,
+      "chrf": 8.264
+    },
+    "title_fix": {
+      "bleu4_smoothed": 1.562,
+      "rouge_l": 5.326,
+      "chrf": 11.935
+    },
+    "description": {
+      "bleu4_smoothed": 2.167,
+      "rouge_l": 6.363,
+      "chrf": 12.161
+    }
+  },
+  "bleu4_ci95_title_fix": [
+    1.0592103111351185,
+    2.074520674906945
+  ],
+  "hit_rate_non_info": 0.65,
+  "sensitivity_without_cross_hunk_rules": {
+    "excluded_rules": [
+      "F401",
+      "F403",
+      "F405",
+      "F811",
+      "F821"
+    ],
+    "comment_coverage": 0.5,
+    "text_metrics": {
+      "title": {
+        "bleu4_smoothed": 0.424,
+        "rouge_l": 1.579,
+        "chrf": 6.058
+      },
+      "title_fix": {
+        "bleu4_smoothed": 1.197,
+        "rouge_l": 3.133,
+        "chrf": 8.633
+      },
+      "description": {
+        "bleu4_smoothed": 1.606,
+        "rouge_l": 4.233,
+        "chrf": 8.629
+      }
+    },
+    "bleu4_ci95_title_fix": [
+      0.6844864527532447,
+      1.7362876992607383
+    ],
+    "hit_rate_non_info": 0.5
+  },
+  "experiment": {
+    "configuration": {
+      "key": "static_llm_rag",
+      "letter": "D",
+      "label": "Static + LLM + RAG",
+      "static": true,
+      "llm": true,
+      "rag": true,
+      "mode": "full"
+    },
+    "benchmark": "codereviewer_msg",
+    "dataset": "CodeReviewer (Python)",
+    "split": "test",
+    "sampling_seed": 42,
+    "limit": 40,
+    "sample_count": 40,
+    "sample_fingerprint": "e374f12160e589ce",
+    "n_evaluated": 40,
+    "n_failed": 0,
+    "llm": {
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "temperature": 0.0,
+      "seed": 42,
+      "max_tokens": 4096
+    },
+    "rag": {
+      "top_k": 6,
+      "guideline_k": 2,
+      "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+      "vector_store": "memory",
+      "structural_context": true,
+      "max_context_chars": 8000
+    },
+    "static_analyzers": [
+      "ruff",
+      "radon",
+      "ast",
+      "secrets"
+    ],
+    "classifier": null,
+    "confidence_threshold": 0.3,
+    "include_info": true,
+    "evaluation_rules": {
+      "comment": "top-ranked finding: title + recommendation (variant title_fix)",
+      "text_metric_scale": "BLEU-4, ROUGE-L, chrF in 0-100; coverage in 0-1"
+    },
+    "prompt_versions": {
+      "system": "1.0",
+      "review": "1.1"
+    },
+    "llm_cache_reused": false,
+    "group_id": null,
+    "repeat": null,
+    "repeats": null,
+    "timestamp": "2026-11-22T12:58:58.877786+00:00"
+  }
+}

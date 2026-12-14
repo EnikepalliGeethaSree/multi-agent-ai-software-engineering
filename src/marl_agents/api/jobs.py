@@ -22,7 +22,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 from enum import StrEnum
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any, Literal, Protocol
 
 from pydantic import BaseModel, Field
 
@@ -40,6 +40,8 @@ from marl_agents.ingestion.changes import (
 from marl_agents.llm.base import LLMError, LLMProvider
 from marl_agents.llm.classifier import ChangeClassifier, create_classifier
 from marl_agents.llm.factory import create_provider
+from marl_agents.orchestration.events import WorkflowEvent, WorkflowRecorder
+from marl_agents.orchestration.graph import Orchestrator
 from marl_agents.reports import ReviewSummary, summarize, write_reports_timed
 
 logger = logging.getLogger(__name__)
@@ -53,7 +55,18 @@ REPORT_FILES = {
     "sarif": "review.sarif",
 }
 SourceType = Literal["zip", "file", "snippet", "change"]
-Work = Callable[[CodeReviewAgent, Settings], ReviewResult]
+ORCHESTRATED = "orchestrated"
+
+
+class ReviewRunner(Protocol):
+    """One agent, or the LangGraph orchestrator that runs two of them."""
+
+    def run(self, request: AgentRequest) -> ReviewResult: ...
+
+    def partial_stats(self) -> dict[str, Any]: ...
+
+
+Work = Callable[[Any, Settings], ReviewResult]  # (CodeReviewAgent | Orchestrator, settings)
 REQUEST_FILE = "request.json"
 STAGED_LABEL = "staged changes"
 WORKING_LABEL = "working tree"
@@ -73,7 +86,8 @@ AGENTS: dict[str, type[CodeReviewAgent]] = {
 
 
 class ReviewOptions(BaseModel):
-    agent: Literal["code_review", "bug_detection"] = "code_review"
+    # "orchestrated": both agents in parallel through LangGraph, then the Result Aggregator.
+    agent: Literal["code_review", "bug_detection", "orchestrated"] = "code_review"
     failing_test: str | None = None  # bug detection: e.g. tests/test_x.py::test_y
     mode: Literal["full", "static_only", "llm_only"] = "full"
     # None: the server's provider. "ollama" runs locally; nothing is sent to a hosted API.
@@ -114,6 +128,8 @@ class JobInfo(BaseModel):
     # A partial review with its input kept: POST /api/reviews/{id}/resume continues it.
     resumable: bool = False
     failed_units: list[str] = Field(default_factory=list)
+    # Orchestrated reviews only: real execution events (request, LangGraph nodes, agent stages).
+    workflow: list[WorkflowEvent] = Field(default_factory=list)
 
     @property
     def duration_s(self) -> float | None:
@@ -371,28 +387,70 @@ class JobManager:
             job.progress = job.progress[-MAX_PROGRESS_LINES:]
             self._save(job)
 
+    def _event(self, job_id: str, event: WorkflowEvent) -> None:
+        with self._lock:
+            job = self._jobs[job_id]
+            job.workflow.append(event)
+            self._save(job)
+
+    def _make_runner(
+        self, job_id: str, settings: Settings, recorder: WorkflowRecorder | None
+    ) -> ReviewRunner:
+        llm = None if settings.review.mode == "static_only" else self.provider_for(settings)
+        classifier = self.classifier_for(settings)
+        name = self.get(job_id).options.agent
+        if name != ORCHESTRATED:
+            return AGENTS[name](
+                llm,
+                settings=settings,
+                progress=lambda m: self._progress(job_id, m),
+                classifier=classifier,
+            )
+
+        # Two agent instances share the provider (one rate limiter) and the classifier.
+        def tagged(agent: str) -> Callable[[str], None]:
+            return lambda m: self._progress(job_id, f"[{agent}] {m}")
+
+        cr = CodeReviewAgent(
+            llm, settings=settings, progress=tagged("code_review"), classifier=classifier
+        )
+        bd = BugDetectionAgent(
+            llm, settings=settings, progress=tagged("bug_detection"), classifier=classifier
+        )
+        return Orchestrator(cr, bd, recorder)
+
     def _run(
         self,
         job_id: str,
         work: Work,
         settings: Settings,
     ) -> None:
+        orchestrated = self.get(job_id).options.agent == ORCHESTRATED
+        recorder = WorkflowRecorder(lambda e: self._event(job_id, e)) if orchestrated else None
+        if orchestrated:
+            with self._lock:
+                self._jobs[job_id].workflow = []  # a resume starts a fresh timeline
+            assert recorder is not None
+            recorder.emit("request", "completed", received_at=self.get(job_id).created_at)
         self._update(job_id, status=JobStatus.RUNNING, started_at=datetime.now(UTC))
         self._progress(job_id, "review started")
-        agent: CodeReviewAgent | None = None
+        agent: ReviewRunner | None = None
         keep_input = False
         try:
-            llm = None if settings.review.mode == "static_only" else self.provider_for(settings)
-            agent = AGENTS[self.get(job_id).options.agent](
-                llm,
-                settings=settings,
-                progress=lambda m: self._progress(job_id, m),
-                classifier=self.classifier_for(settings),
-            )
+            agent = self._make_runner(job_id, settings, recorder)
             result = work(agent, settings)
             self._progress(job_id, "writing reports (JSON, Markdown, PDF, SARIF)")
             d = self._dir(job_id)
-            write_reports_timed(result, d, tuple(REPORT_FILES))
+            if recorder is not None:
+                recorder.emit("report", "running")
+            try:
+                write_reports_timed(result, d, tuple(REPORT_FILES))
+            except Exception as exc:
+                if recorder is not None:
+                    recorder.emit("report", "failed", error=f"{type(exc).__name__}: {exc}")
+                raise
+            if recorder is not None:
+                recorder.emit("report", "completed", formats=list(REPORT_FILES))
             # after the reports, so result.json carries the full timing (incl. report generation)
             (d / "result.json").write_text(result.model_dump_json(), encoding="utf-8")
             keep_input = result.stats.get("review_status") == "partial"
@@ -421,7 +479,7 @@ class JobManager:
             if not keep_input:
                 shutil.rmtree(self._dir(job_id) / "input", ignore_errors=True)
 
-    def _fail(self, job_id: str, message: str, agent: CodeReviewAgent | None = None) -> None:
+    def _fail(self, job_id: str, message: str, agent: ReviewRunner | None = None) -> None:
         # What was measured before the failure is kept: a crash must not erase its timing.
         stats = agent.partial_stats() if agent is not None else {}
         job = self.get(job_id)

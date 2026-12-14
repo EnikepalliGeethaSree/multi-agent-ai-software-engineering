@@ -1,0 +1,11 @@
+{
+ "created": "20261122T125931Z",
+ "repo": "tests/fixtures/repos/planted",
+ "issues": 17,
+ "provider": "groq",
+ "model": "openai/gpt-oss-120b",
+ "temperature": 0.0,
+ "seed": 42,
+ "embedder": "hashing",
+ "response_cache": false
+}

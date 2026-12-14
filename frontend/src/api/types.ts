@@ -135,7 +135,57 @@ export interface ReviewSummary {
 export type Mode = "full" | "static_only" | "llm_only";
 export type JobStatus = "queued" | "running" | "done" | "failed";
 
-export type AgentName = "code_review" | "bug_detection";
+export type AgentName = "code_review" | "bug_detection" | "orchestrated";
+
+/** One real execution event of an orchestrated review (api.jobs / orchestration.events). */
+export type WorkflowStatus = "running" | "completed" | "failed" | "skipped";
+export interface WorkflowEvent {
+  seq: number;
+  at: string;
+  elapsed_s: number;
+  node: string; // request | graph | code_review | bug_detection | aggregate | report
+  stage: string | null; // agent stage, e.g. static_analysis
+  status: WorkflowStatus;
+  thread: string | null;
+  detail: Record<string, unknown>;
+}
+
+export interface AggregationSummary {
+  agents: string[];
+  findings_in: Record<string, number>;
+  unique: Record<string, number>;
+  shared: number;
+  merged: number;
+  total: number;
+}
+
+export interface TraceInput {
+  agent: string;
+  id: string;
+  file: string;
+  start_line: number;
+  end_line: number;
+  category: Category;
+  severity: Severity;
+  confidence: number;
+  title: string;
+  final_id: string | null;
+}
+
+export interface TraceOutput {
+  id: string;
+  raised_by: string[];
+  members: { agent: string; id: string }[];
+  status: "merged" | "unique";
+}
+
+export interface NodeInterval {
+  start_s?: number;
+  end_s?: number;
+  duration_s?: number;
+  thread?: string;
+  status?: WorkflowStatus;
+}
 
 /** LLM providers a single review can pick; null = the server's provider. */
 export type LLMProviderName = "groq" | "gemini" | "ollama";
@@ -171,6 +221,7 @@ export interface JobInfo {
   performance?: PerformanceRecord | null;
   resumable?: boolean;
   failed_units?: string[];
+  workflow?: WorkflowEvent[];
 }
 
 export interface LLMCallTiming {
@@ -511,4 +562,22 @@ export interface ChangeSpec {
   base: string;
   head: string;
   repo_path: string | null;
+}
+
+// ---- final reported results (evaluation.final_results) ----------------------------------------
+export type ConfigLetter = "A" | "B" | "C" | "D";
+interface SectionBase {
+  id: string;
+  available: boolean;
+  missing?: string;
+  title?: string;
+  sources?: string[];
+}
+export interface FinalSection extends SectionBase {
+  [key: string]: unknown;
+}
+export interface FinalResults {
+  model: string;
+  configs: Record<ConfigLetter, string>;
+  sections: FinalSection[];
 }

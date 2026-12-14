@@ -151,13 +151,16 @@ class BugDetectionAgent(CodeReviewAgent):
         if not failing_test:
             return super().run(request)
         keep = bool(request.options.get("keep_workspace"))
+        self._emit_stage("ingestion", "running")
         repo = self.load(request, self.settings)
         try:
             index = RepoIndex.build(repo)
-            test_source, test_path = resolve_test(index, str(failing_test))
-            found = self.localize(
-                repo, index, test_source, test_path, request.options.get("error_text")
-            )
+            self._emit_stage("ingestion", "completed")
+            with self._stage("fault_localization"):
+                test_source, test_path = resolve_test(index, str(failing_test))
+                found = self.localize(
+                    repo, index, test_source, test_path, request.options.get("error_text")
+                )
             result = super().review_repository(
                 repo, index, self._after_localization(request, found)
             )

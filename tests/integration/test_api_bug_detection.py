@@ -135,3 +135,31 @@ def test_bug_agent_reviews_a_change(settings: Settings, tmp_path: Path) -> None:
         change.cleanup()
     assert result.change is not None
     assert [f.rule_id for f in result.findings] == ["BUG-DIV-BY-LEN"]
+
+
+def test_orchestrated_review_records_the_live_workflow(client: TestClient) -> None:
+    options = {"mode": "static_only", "agent": "orchestrated"}
+    job = client.post("/api/reviews", data={"snippet": CODE, "options": json.dumps(options)}).json()
+    body = wait_done(client, job["id"])
+    assert body["job"]["status"] == "done", body["job"]["error"]
+    events = body["job"]["workflow"]
+    nodes = [e["node"] for e in events if e["stage"] is None]
+    assert nodes[0] == "request" and nodes[-1] == "report"
+    for node in ("graph", "code_review", "bug_detection", "aggregate", "report"):
+        assert {"running", "completed"} <= {
+            e["status"] for e in events if e["node"] == node and e["stage"] is None
+        }
+    stats = body["result"]["stats"]
+    assert body["result"]["agent"] == "orchestrator"
+    assert set(stats["aggregation"]["findings_in"]) == {"code_review", "bug_detection"}
+    assert len(stats["aggregation_trace"]["before"]) == sum(
+        stats["aggregation"]["findings_in"].values()
+    )
+    assert set(stats["workflow"]["nodes"]) == {"code_review", "bug_detection", "aggregate"}
+
+
+def test_change_review_rejects_the_orchestrator(client: TestClient) -> None:
+    r = client.post(
+        "/api/changes", data={"repo_path": ".", "options": json.dumps({"agent": "orchestrated"})}
+    )
+    assert r.status_code == 422

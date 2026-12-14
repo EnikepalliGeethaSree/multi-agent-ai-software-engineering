@@ -34,10 +34,30 @@ export function stageBars(r: PerformanceRecord): { bars: BarDatum[]; missing: st
   return { bars, missing };
 }
 
+/** The stat tiles with a measured value, in display order. Pure, for testing. */
+export function tiles(r: PerformanceRecord, failedCalls = 0): { label: string; value: string | number; hint?: string }[] {
+  const all: [string, number | null | undefined, string | number, string?][] = [
+    ["Total time", r.total_sec, sec(r.total_sec)],
+    ["File size", r.file_size_kb, value(r.file_size_kb, " KB", 1)],
+    ["Lines of code", r.lines_of_code, r.lines_of_code ?? ""],
+    ["LLM inference", r.llm_inference_sec, sec(r.llm_inference_sec), r.llm_quota_wait_sec ? `plus ${sec(r.llm_quota_wait_sec)} waiting for quota` : undefined],
+    ["RAG retrieval", r.rag_retrieval_sec, sec(r.rag_retrieval_sec)],
+    ["Static analysis", r.static_analysis_sec, sec(r.static_analysis_sec)],
+    ["Input tokens", r.input_tokens, r.input_tokens ?? ""],
+    ["Output tokens", r.output_tokens, r.output_tokens ?? ""],
+    ["Review units", r.review_units, r.review_units ?? "", r.units_from_cache ? `${r.units_from_cache} reused from cache` : undefined],
+    ["Findings", r.findings, r.findings ?? ""],
+    ["Failed units", r.failed_units, r.failed_units ?? ""],
+    ["Skipped units", r.skipped_units, r.skipped_units ?? ""],
+    ["API requests", r.llm_calls, r.llm_calls ?? "", r.llm_calls ? (failedCalls ? `${failedCalls} failed` : "all succeeded") : undefined],
+  ];
+  return all.filter(([, raw]) => typeof raw === "number").map(([label, , v, hint]) => ({ label, value: v, hint }));
+}
+
 const STATUS_KIND = { complete: "good", partial: "warning", failed: "critical" } as const;
 
 export function ReviewPerformance({ record }: { record: PerformanceRecord }) {
-  const { bars, missing } = stageBars(record);
+  const { bars } = stageBars(record);
   const failedCalls = record.llm_calls_detail?.filter((c) => !c.ok).length ?? 0;
   return (
     <div className="space-y-3">
@@ -57,27 +77,10 @@ export function ReviewPerformance({ record }: { record: PerformanceRecord }) {
         </p>
       )}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-        <StatTile label="Total time" value={sec(record.total_sec)} />
-        <StatTile label="File size" value={value(record.file_size_kb, " KB", 1)} />
-        <StatTile label="Lines of code" value={record.lines_of_code ?? UNAVAILABLE} />
-        <StatTile label="LLM inference" value={sec(record.llm_inference_sec)} hint={record.llm_quota_wait_sec ? `plus ${sec(record.llm_quota_wait_sec)} waiting for quota` : undefined} />
-        <StatTile label="RAG retrieval" value={sec(record.rag_retrieval_sec)} />
-        <StatTile label="Static analysis" value={sec(record.static_analysis_sec)} />
-        <StatTile label="Input tokens" value={record.input_tokens ?? UNAVAILABLE} />
-        <StatTile label="Output tokens" value={record.output_tokens ?? UNAVAILABLE} />
-        <StatTile
-          label="Chunks processed"
-          value={record.review_units ?? UNAVAILABLE}
-          hint={record.units_from_cache ? `${record.units_from_cache} reused from cache` : undefined}
-        />
-        <StatTile label="Findings" value={record.findings ?? UNAVAILABLE} />
-        <StatTile label="Failed chunks" value={record.failed_units ?? UNAVAILABLE} />
-        <StatTile label="Skipped chunks" value={record.skipped_units ?? UNAVAILABLE} />
-        <StatTile
-          label="API requests"
-          value={record.llm_calls ?? UNAVAILABLE}
-          hint={record.llm_calls ? (failedCalls ? `${failedCalls} failed` : "all succeeded") : undefined}
-        />
+        {/* Only measured values are shown; a value this run did not measure is left out, not zeroed. */}
+        {tiles(record, failedCalls).map((t) => (
+          <StatTile key={t.label} label={t.label} value={t.value} hint={t.hint} />
+        ))}
       </div>
       <HBarChart
         title="Time per stage"
@@ -87,7 +90,6 @@ export function ReviewPerformance({ record }: { record: PerformanceRecord }) {
         format={(v) => `${v.toFixed(3)}s`}
         labelWidth={148}
       />
-      {missing.length > 0 && <p className="text-xs text-ink-3">Not measured in this run: {missing.join(", ")}.</p>}
       {(record.llm_calls_detail?.length ?? 0) > 0 && (
         <details className="rounded-xl border border-line bg-surface p-4 text-sm">
           <summary className="cursor-pointer text-ink-2">Every LLM call ({record.llm_calls_detail!.length})</summary>
@@ -132,15 +134,15 @@ export function ProviderCard({ llm }: { llm: LLMStatus | null }) {
         <Row k="Model" v={llm.model ?? UNAVAILABLE} />
         <Row k="API status" v={llm.ready ? "ready" : (llm.error ?? "not configured")} />
         <Row k="Tier" v={llm.free_tier ? "free tier, limited" : "as configured"} />
-        <Row
-          k="Requests today (this machine)"
-          v={q ? `${q.requests_used}${q.requests_limit ? ` of ${q.requests_limit}` : ""}` : UNAVAILABLE}
-        />
-        <Row
-          k="Tokens today (this machine)"
-          v={q ? `${q.tokens_used.toLocaleString("en-US")}${q.tokens_limit ? ` of ${q.tokens_limit.toLocaleString("en-US")}` : ""}` : UNAVAILABLE}
-        />
-        <Row k="Quota resets" v={q ? dateTime(q.resets_at) : UNAVAILABLE} />
+        {/* Quota counters exist only for providers with a local quota tracker; otherwise left out. */}
+        {q && <Row k="Requests today (this machine)" v={`${q.requests_used}${q.requests_limit ? ` of ${q.requests_limit}` : ""}`} />}
+        {q && (
+          <Row
+            k="Tokens today (this machine)"
+            v={`${q.tokens_used.toLocaleString("en-US")}${q.tokens_limit ? ` of ${q.tokens_limit.toLocaleString("en-US")}` : ""}`}
+          />
+        )}
+        {q && <Row k="Quota resets" v={dateTime(q.resets_at)} />}
         <Row k="Change classifier" v={classifier?.enabled ? `${classifier.mode}: ${classifier.model_dir}` : "off"} />
       </dl>
       {llm.data_notice && (

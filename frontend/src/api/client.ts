@@ -1,4 +1,4 @@
-import type {
+import type { FinalResults,
   BeforeAfterTable,
   BenchmarkDetail,
   BenchmarkRun,
@@ -107,6 +107,7 @@ export const api = {
   getExperiment: (name: string) =>
     request<ExperimentDetail>(`/api/experiments/${encodeURIComponent(name)}`),
   evaluationSummary: () => request<EvaluationSummary>("/api/evaluation/summary"),
+  evaluationFinal: () => request<FinalResults>("/api/evaluation/final"),
   performanceReviews: () => request<PerformanceRecord[]>("/api/performance/reviews"),
   performanceReview: (id: string) =>
     request<{ record: PerformanceRecord; spans: unknown[] }>(`/api/performance/reviews/${encodeURIComponent(id)}`),

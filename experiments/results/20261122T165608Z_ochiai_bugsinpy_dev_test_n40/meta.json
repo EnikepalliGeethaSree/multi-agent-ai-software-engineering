@@ -1,0 +1,21 @@
+{
+ "baseline": "Ochiai (spectrum-based), function level = max line score, innermost function",
+ "spectrum": "tests in the bug's test file(s); failing = BugsInPy-designated tests that fail; passing = tests that pass",
+ "ties": "expected rank under random tie-breaking (mean position)",
+ "sandbox": "Docker python:<major.minor of bug.info>, pinned BugsInPy requirements, --cpus 3 --memory 3g",
+ "agent_runs": {
+  "dev": {
+   "static_only": "20261111T140357Z_bugsinpy_localization_dev_static_only_n20",
+   "llm_only": "20261111T140358Z_bugsinpy_localization_dev_llm_only_n20",
+   "static_llm": "20261111T140358Z_bugsinpy_localization_dev_static_llm_n20",
+   "static_llm_rag": "20261111T140358Z_bugsinpy_localization_dev_static_llm_rag_n20"
+  },
+  "test": {
+   "static_only": "20261111T192728Z_bugsinpy_localization_test_static_only_n20",
+   "llm_only": "20261111T192729Z_bugsinpy_localization_test_llm_only_n20",
+   "static_llm": "20261111T192729Z_bugsinpy_localization_test_static_llm_n20",
+   "static_llm_rag": "20261111T192730Z_bugsinpy_localization_test_static_llm_rag_n20"
+  }
+ },
+ "created": "20261122T165608Z"
+}

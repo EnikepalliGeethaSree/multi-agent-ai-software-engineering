@@ -489,6 +489,10 @@ def create_app(
         options: str = Form(default="{}"),
     ) -> JobInfo:
         opts = parse_options(options)
+        if opts.agent == "orchestrated":
+            raise HTTPException(
+                422, "Change reviews run one agent; choose the Code Review or Bug Detection Agent."
+            )
         base_ref, head_ref = (base or "").strip() or None, (head or "").strip() or None
         has_zips = bool(before and before.filename) or bool(after and after.filename)
         if has_zips == bool(repo_path and repo_path.strip()):
@@ -607,6 +611,13 @@ def create_app(
         from marl_agents.evaluation.comparison import build_summary
 
         return build_summary(results_dir).model_dump()
+
+    @app.get("/api/evaluation/final")
+    def evaluation_final() -> dict[str, Any]:
+        """Only the reported results (paper and presentation), read from their saved runs."""
+        from marl_agents.evaluation.final_results import build_final_results
+
+        return build_final_results(results_dir, results_dir.parent / "evaluation_summary")
 
     @app.get("/api/experiments/{name}")
     def get_experiment(name: str) -> dict[str, Any]:

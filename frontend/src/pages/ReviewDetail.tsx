@@ -8,6 +8,7 @@ import { SuspectsPanel } from "../components/SuspectsPanel";
 import { FindingsTable } from "../components/FindingsTable";
 import { HBarChart, type BarDatum } from "../components/HBarChart";
 import { StatTile } from "../components/StatTile";
+import { AGENT_LABEL, AgentPanels, AggregatorPanel, WorkflowMonitor } from "../components/WorkflowPanels";
 import { Button, Card, Chip, EmptyState, ErrorBanner, JobStatusBadge, Spinner } from "../components/ui";
 import { CATEGORY_LABEL, MODE_LABEL, SEVERITY_LABEL, compact, dateTime, duration, num, pct } from "../lib/format";
 import { useApi, useNow } from "../lib/hooks";
@@ -92,7 +93,7 @@ export function timingRow(t: Timing | undefined): [string, string] | null {
   return ["Time", parts.join(" · ")];
 }
 
-function PipelinePanel({ result }: { result: ReviewResult }) {
+function PipelinePanel({ result, title = "How this review was produced" }: { result: ReviewResult; title?: string }) {
   const st = result.stats as Record<string, any>;
   const usage = st.llm_usage as { calls: number; input_tokens: number; output_tokens: number; parse_retries: number } | undefined;
   const rejected = (st.llm_rejected_by_reason ?? {}) as Record<string, number>;
@@ -130,7 +131,7 @@ function PipelinePanel({ result }: { result: ReviewResult }) {
     ],
   );
   return (
-    <Card title="How this review was produced">
+    <Card title={title}>
       <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[auto_1fr]">
         {rows.map(([k, v]) => (
           <div key={k} className="contents">
@@ -189,6 +190,7 @@ export default function ReviewDetail() {
   if (!data) return null;
   const { job, result } = data;
   const s = job.summary;
+  const orchestrated = job.options.agent === "orchestrated";
 
   const remove = async () => {
     if (!window.confirm(`Delete the review of ${job.name}? This removes its reports too.`)) return;
@@ -222,7 +224,13 @@ export default function ReviewDetail() {
                 {job.change.kind === "git" ? "git" : "ZIPs"}: {job.change.base} → {job.change.head}
               </Chip>
             )}
-            <Chip>{job.options.agent === "bug_detection" ? "Bug Detection Agent" : "Code Review Agent"}</Chip>
+            <Chip>
+              {orchestrated
+                ? "Code Review + Bug Detection (LangGraph)"
+                : job.options.agent === "bug_detection"
+                  ? "Bug Detection Agent"
+                  : "Code Review Agent"}
+            </Chip>
             <Chip>{MODE_LABEL[job.options.mode]}</Chip>
             {job.options.mode !== "static_only" && <Chip>{job.provider} · {job.model}</Chip>}
             {job.options.mode !== "static_only" && <Chip>RAG {job.options.rag_enabled ? "on" : "off"}</Chip>}
@@ -254,6 +262,8 @@ export default function ReviewDetail() {
       {deleteError && <ErrorBanner title="Could not delete" message={deleteError} />}
       {resumeError && <ErrorBanner title="Could not resume" message={resumeError} />}
       {error && <ErrorBanner title="Connection problem (retrying)" message={error} />}
+
+      {orchestrated && <WorkflowMonitor events={job.workflow ?? []} status={job.status} now={now} />}
 
       {running && (
         <Card
@@ -358,9 +368,21 @@ export default function ReviewDetail() {
           </div>
 
           {result.change && <ChangePanel change={result.change} findings={result.findings} />}
-          {result.artifacts?.localization && <SuspectsPanel found={result.artifacts.localization} />}
+          {orchestrated && <AgentPanels result={result} />}
+          {orchestrated && <AggregatorPanel result={result} />}
+          {!orchestrated && result.artifacts?.localization && <SuspectsPanel found={result.artifacts.localization} />}
           <FindingsTable findings={result.findings} />
-          <PipelinePanel result={result} />
+          {orchestrated ? (
+            Object.entries((result.stats.agents ?? {}) as Record<string, Record<string, unknown>>).map(([name, stats]) => (
+              <PipelinePanel
+                key={name}
+                title={`How the ${AGENT_LABEL[name] ?? name} produced its findings`}
+                result={{ ...result, stats, errors: result.errors.filter((e) => e.startsWith(`[${name}]`)) }}
+              />
+            ))
+          ) : (
+            <PipelinePanel result={result} />
+          )}
         </>
       )}
 

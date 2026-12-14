@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import threading
 from abc import ABC, abstractmethod
 from pathlib import Path
 
@@ -66,6 +67,14 @@ class InMemoryVectorStore(VectorStore):
         self._data.pop(collection, None)
 
 
+# ChromaDB keeps one shared system per persist path inside the process. Creating two clients on the
+# same path at the same moment (the two agents of an orchestrated review start together) races and
+# fails with "Could not connect to tenant default_tenant", and `_reopen` clears that shared system
+# for every client. One process-wide lock serialises client creation, reopening and persistent
+# reads and writes, so parallel agents never see a half-built or just-cleared client.
+_CHROMA_LOCK = threading.RLock()
+
+
 class ChromaVectorStore(VectorStore):
     """ChromaDB with our own embeddings (no Chroma-side embedding model download)."""
 
@@ -77,7 +86,8 @@ class ChromaVectorStore(VectorStore):
             self._client = chromadb.EphemeralClient()
         else:
             Path(persist_dir).mkdir(parents=True, exist_ok=True)
-            self._client = chromadb.PersistentClient(path=str(persist_dir))
+            with _CHROMA_LOCK:
+                self._client = chromadb.PersistentClient(path=str(persist_dir))
 
     def _collection(self, name: str):  # type: ignore[no-untyped-def]
         return self._client.get_or_create_collection(
@@ -87,6 +97,10 @@ class ChromaVectorStore(VectorStore):
     def add(self, collection: str, chunks: list[Chunk], vectors: list[list[float]]) -> None:
         if not chunks:
             return
+        with _CHROMA_LOCK:
+            self._add(collection, chunks, vectors)
+
+    def _add(self, collection: str, chunks: list[Chunk], vectors: list[list[float]]) -> None:
         col = self._collection(collection)
         batch = 1000
         for i in range(0, len(chunks), batch):
@@ -102,8 +116,9 @@ class ChromaVectorStore(VectorStore):
         import chromadb
         from chromadb.api.shared_system_client import SharedSystemClient
 
-        SharedSystemClient.clear_system_cache()
-        self._client = chromadb.PersistentClient(path=str(self._persist_dir))
+        with _CHROMA_LOCK:
+            SharedSystemClient.clear_system_cache()
+            self._client = chromadb.PersistentClient(path=str(self._persist_dir))
 
     def query(
         self, collection: str, vector: list[float], k: int, where: Where | None = None
@@ -116,14 +131,15 @@ class ChromaVectorStore(VectorStore):
         """
         from chromadb.errors import InternalError
 
-        try:
-            return self._query(collection, vector, k, where)
-        except InternalError:
-            if self._persist_dir is None:
-                raise
-            logger.warning("ChromaDB read failed for %s; reopening the client", collection)
-            self._reopen()
-            return self._query(collection, vector, k, where)
+        with _CHROMA_LOCK:
+            try:
+                return self._query(collection, vector, k, where)
+            except InternalError:
+                if self._persist_dir is None:
+                    raise
+                logger.warning("ChromaDB read failed for %s; reopening the client", collection)
+                self._reopen()
+                return self._query(collection, vector, k, where)
 
     def _query(
         self, collection: str, vector: list[float], k: int, where: Where | None = None
@@ -148,11 +164,13 @@ class ChromaVectorStore(VectorStore):
         return out
 
     def count(self, collection: str) -> int:
-        return int(self._collection(collection).count())
+        with _CHROMA_LOCK:
+            return int(self._collection(collection).count())
 
     def delete(self, collection: str) -> None:
         try:
-            self._client.delete_collection(collection)
+            with _CHROMA_LOCK:
+                self._client.delete_collection(collection)
         except (ValueError, Exception) as exc:
             logger.debug("delete_collection(%s) ignored: %s", collection, exc)
 

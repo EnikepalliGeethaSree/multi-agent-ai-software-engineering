@@ -34,6 +34,11 @@ export const PROVIDERS: Record<LLMProviderName, { title: string; text: string }>
 const AGENTS: { value: AgentName; title: string; text: string }[] = [
   { value: "code_review", title: "Code review", text: "Quality, maintainability, security and bugs." },
   { value: "bug_detection", title: "Bug detection", text: "Runtime and logic defects, with what triggers them." },
+  {
+    value: "orchestrated",
+    title: "Both agents (LangGraph)",
+    text: "Code review and bug detection in parallel, then the Result Aggregator merges duplicates.",
+  },
 ];
 
 export default function NewReview() {
@@ -199,7 +204,10 @@ export default function NewReview() {
             <button type="button" role="tab" aria-selected={tab === "paste"} className={tabCls(tab === "paste")} onClick={() => setTab("paste")}>
               Paste code
             </button>
-            <button type="button" role="tab" aria-selected={tab === "change"} className={tabCls(tab === "change")} onClick={() => setTab("change")}>
+            <button type="button" role="tab" aria-selected={tab === "change"} className={tabCls(tab === "change")} onClick={() => {
+                setTab("change");
+                if (options.agent === "orchestrated") set("agent", "code_review"); // change reviews run one agent
+              }}>
               Review a change
             </button>
           </div>
@@ -289,7 +297,7 @@ export default function NewReview() {
       <aside className="space-y-4">
         <Card title="Agent">
           <div className="space-y-2" role="radiogroup" aria-label="Agent">
-            {AGENTS.map((a) => {
+            {AGENTS.filter((a) => tab !== "change" || a.value !== "orchestrated").map((a) => {
               const on = (options.agent ?? "code_review") === a.value;
               return (
                 <label
@@ -312,7 +320,7 @@ export default function NewReview() {
               );
             })}
           </div>
-          {options.agent === "bug_detection" && (
+          {(options.agent === "bug_detection" || options.agent === "orchestrated") && (
             <div className="mt-3">
               <label className="block text-xs text-ink-3" htmlFor="failing-test">
                 Failing test (optional)

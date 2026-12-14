@@ -1,0 +1,1500 @@
+[
+ {
+  "configuration": "static_only",
+  "code_review": {
+   "seconds": 12.84,
+   "findings": 22,
+   "score": {
+    "expected": 17,
+    "matched": 16,
+    "tp": 13,
+    "fp": 0,
+    "fn": 1,
+    "precision": 1.0,
+    "f1": 0.9696969696969697,
+    "recall": 0.9411764705882353,
+    "recall_static": 1.0,
+    "recall_llm": 0.0,
+    "defect_findings": 13,
+    "defect_true_positives": 13,
+    "defect_precision": 1.0,
+    "negative_file_false_positives": 0,
+    "mean_line_error": 0.0
+   },
+   "usage": null,
+   "categories": [
+    "bug",
+    "documentation",
+    "error_handling",
+    "maintainability",
+    "quality",
+    "security",
+    "standards",
+    "testing"
+   ],
+   "finding_list": [
+    {
+     "id": "CR-001",
+     "file": "config/settings.yaml",
+     "start": 6,
+     "end": 6,
+     "category": "security",
+     "severity": "critical",
+     "title": "Possible AWS access key committed to the repository"
+    },
+    {
+     "id": "CR-002",
+     "file": "shop/pricing.py",
+     "start": 59,
+     "end": 59,
+     "category": "bug",
+     "severity": "high",
+     "title": "F821: Undefined name `TAX_RATE`"
+    },
+    {
+     "id": "CR-003",
+     "file": "shop/auth.py",
+     "start": 19,
+     "end": 19,
+     "category": "security",
+     "severity": "high",
+     "title": "S307: Use of possibly insecure function; consider using `ast.literal_eval`"
+    },
+    {
+     "id": "CR-004",
+     "file": "shop/auth.py",
+     "start": 23,
+     "end": 23,
+     "category": "security",
+     "severity": "high",
+     "title": "S602: `subprocess` call with `shell=True` identified, security issue"
+    },
+    {
+     "id": "CR-005",
+     "file": "shop/db.py",
+     "start": 15,
+     "end": 15,
+     "category": "security",
+     "severity": "high",
+     "title": "S608: Possible SQL injection vector through string-based query construction"
+    },
+    {
+     "id": "CR-006",
+     "file": "shop/auth.py",
+     "start": 15,
+     "end": 15,
+     "category": "security",
+     "severity": "high",
+     "title": "S301: `pickle` and modules that wrap it can be unsafe when used to deserialize untrusted data, possible security issue"
+    },
+    {
+     "id": "CR-007",
+     "file": "shop/db.py",
+     "start": 6,
+     "end": 6,
+     "category": "security",
+     "severity": "high",
+     "title": "S105: Possible hardcoded password assigned to: \"DB_PASSWORD\""
+    },
+    {
+     "id": "CR-008",
+     "file": "shop/pricing.py",
+     "start": 4,
+     "end": 4,
+     "category": "maintainability",
+     "severity": "medium",
+     "title": "High cyclomatic complexity in compute_price (16)"
+    },
+    {
+     "id": "CR-009",
+     "file": "shop/db.py",
+     "start": 35,
+     "end": 36,
+     "category": "error_handling",
+     "severity": "medium",
+     "title": "Broad exception silently swallowed"
+    },
+    {
+     "id": "CR-010",
+     "file": "shop/pricing.py",
+     "start": 54,
+     "end": 55,
+     "category": "error_handling",
+     "severity": "medium",
+     "title": "Broad exception silently swallowed"
+    },
+    {
+     "id": "CR-011",
+     "file": "shop/db.py",
+     "start": 20,
+     "end": 20,
+     "category": "bug",
+     "severity": "medium",
+     "title": "B006: Do not use mutable data structures for argument defaults"
+    },
+    {
+     "id": "CR-012",
+     "file": "shop/auth.py",
+     "start": 27,
+     "end": 27,
+     "category": "security",
+     "severity": "medium",
+     "title": "S113: Probable use of `requests` call without timeout"
+    },
+    {
+     "id": "CR-013",
+     "file": "shop/auth.py",
+     "start": 11,
+     "end": 11,
+     "category": "security",
+     "severity": "medium",
+     "title": "S324: Probable use of insecure hash functions in `hashlib`: `md5`"
+    },
+    {
+     "id": "CR-014",
+     "file": "shop/db.py",
+     "start": 26,
+     "end": 26,
+     "category": "bug",
+     "severity": "medium",
+     "title": "File opened without a context manager"
+    },
+    {
+     "id": "CR-015",
+     "file": "shop/db.py",
+     "start": 3,
+     "end": 3,
+     "category": "quality",
+     "severity": "low",
+     "title": "F401: `os` imported but unused"
+    },
+    {
+     "id": "CR-016",
+     "file": "shop/pricing.py",
+     "start": 46,
+     "end": 46,
+     "category": "standards",
+     "severity": "low",
+     "title": "E711: Comparison to `None` should be `cond is None`"
+    },
+    {
+     "id": "CR-017",
+     "file": "shop/pricing.py",
+     "start": 4,
+     "end": 4,
+     "category": "documentation",
+     "severity": "info",
+     "title": "Missing docstring on public function compute_price"
+    },
+    {
+     "id": "CR-018",
+     "file": "shop/db.py",
+     "start": 13,
+     "end": 13,
+     "category": "testing",
+     "severity": "info",
+     "title": "No test references find_user"
+    },
+    {
+     "id": "CR-019",
+     "file": "shop/db.py",
+     "start": 31,
+     "end": 31,
+     "category": "testing",
+     "severity": "info",
+     "title": "No test references delete_order"
+    },
+    {
+     "id": "CR-020",
+     "file": "shop/pricing.py",
+     "start": 4,
+     "end": 4,
+     "category": "testing",
+     "severity": "info",
+     "title": "No test references compute_price"
+    },
+    {
+     "id": "CR-021",
+     "file": "shop/pricing.py",
+     "start": 51,
+     "end": 51,
+     "category": "testing",
+     "severity": "info",
+     "title": "No test references parse_quantity"
+    },
+    {
+     "id": "CR-022",
+     "file": "shop/utils.py",
+     "start": 18,
+     "end": 18,
+     "category": "testing",
+     "severity": "info",
+     "title": "No test references clamp"
+    }
+   ]
+  },
+  "bug_detection": {
+   "seconds": 6.6,
+   "findings": 13,
+   "score": {
+    "expected": 17,
+    "matched": 13,
+    "tp": 13,
+    "fp": 0,
+    "fn": 4,
+    "precision": 1.0,
+    "f1": 0.8666666666666666,
+    "recall": 0.7647058823529411,
+    "recall_static": 0.75,
+    "recall_llm": 1.0,
+    "defect_findings": 13,
+    "defect_true_positives": 13,
+    "defect_precision": 1.0,
+    "negative_file_false_positives": 0,
+    "mean_line_error": 0.0
+   },
+   "usage": null,
+   "categories": [
+    "bug",
+    "edge_case",
+    "error_handling",
+    "security"
+   ],
+   "finding_list": [
+    {
+     "id": "BD-001",
+     "file": "shop/pricing.py",
+     "start": 59,
+     "end": 59,
+     "category": "bug",
+     "severity": "high",
+     "title": "F821: Undefined name `TAX_RATE`"
+    },
+    {
+     "id": "BD-002",
+     "file": "shop/auth.py",
+     "start": 19,
+     "end": 19,
+     "category": "security",
+     "severity": "high",
+     "title": "S307: Use of possibly insecure function; consider using `ast.literal_eval`"
+    },
+    {
+     "id": "BD-003",
+     "file": "shop/auth.py",
+     "start": 23,
+     "end": 23,
+     "category": "security",
+     "severity": "high",
+     "title": "S602: `subprocess` call with `shell=True` identified, security issue"
+    },
+    {
+     "id": "BD-004",
+     "file": "shop/db.py",
+     "start": 15,
+     "end": 15,
+     "category": "security",
+     "severity": "high",
+     "title": "S608: Possible SQL injection vector through string-based query construction"
+    },
+    {
+     "id": "BD-005",
+     "file": "shop/auth.py",
+     "start": 15,
+     "end": 15,
+     "category": "security",
+     "severity": "high",
+     "title": "S301: `pickle` and modules that wrap it can be unsafe when used to deserialize untrusted data, possible security issue"
+    },
+    {
+     "id": "BD-006",
+     "file": "shop/db.py",
+     "start": 6,
+     "end": 6,
+     "category": "security",
+     "severity": "high",
+     "title": "S105: Possible hardcoded password assigned to: \"DB_PASSWORD\""
+    },
+    {
+     "id": "BD-007",
+     "file": "shop/db.py",
+     "start": 35,
+     "end": 36,
+     "category": "error_handling",
+     "severity": "medium",
+     "title": "Broad exception silently swallowed"
+    },
+    {
+     "id": "BD-008",
+     "file": "shop/pricing.py",
+     "start": 54,
+     "end": 55,
+     "category": "error_handling",
+     "severity": "medium",
+     "title": "Broad exception silently swallowed"
+    },
+    {
+     "id": "BD-009",
+     "file": "shop/db.py",
+     "start": 20,
+     "end": 20,
+     "category": "bug",
+     "severity": "medium",
+     "title": "B006: Do not use mutable data structures for argument defaults"
+    },
+    {
+     "id": "BD-010",
+     "file": "shop/auth.py",
+     "start": 27,
+     "end": 27,
+     "category": "security",
+     "severity": "medium",
+     "title": "S113: Probable use of `requests` call without timeout"
+    },
+    {
+     "id": "BD-011",
+     "file": "shop/auth.py",
+     "start": 11,
+     "end": 11,
+     "category": "security",
+     "severity": "medium",
+     "title": "S324: Probable use of insecure hash functions in `hashlib`: `md5`"
+    },
+    {
+     "id": "BD-012",
+     "file": "shop/db.py",
+     "start": 26,
+     "end": 26,
+     "category": "bug",
+     "severity": "medium",
+     "title": "File opened without a context manager"
+    },
+    {
+     "id": "BD-013",
+     "file": "shop/pricing.py",
+     "start": 42,
+     "end": 42,
+     "category": "edge_case",
+     "severity": "medium",
+     "title": "Division by `len(prices)` with no zero check"
+    }
+   ]
+  },
+  "orchestrated": {
+   "seconds": 13.07,
+   "findings": 23,
+   "score": {
+    "expected": 17,
+    "matched": 17,
+    "tp": 14,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "f1": 1.0,
+    "recall": 1.0,
+    "recall_static": 1.0,
+    "recall_llm": 1.0,
+    "defect_findings": 14,
+    "defect_true_positives": 14,
+    "defect_precision": 1.0,
+    "negative_file_false_positives": 0,
+    "mean_line_error": 0.0
+   },
+   "usage": null,
+   "categories": [
+    "bug",
+    "documentation",
+    "edge_case",
+    "error_handling",
+    "maintainability",
+    "quality",
+    "security",
+    "standards",
+    "testing"
+   ],
+   "aggregation": {
+    "agents": [
+     "code_review",
+     "bug_detection"
+    ],
+    "findings_in": {
+     "code_review": 22,
+     "bug_detection": 13
+    },
+    "unique": {
+     "code_review": 10,
+     "bug_detection": 1
+    },
+    "shared": 12,
+    "merged": 12,
+    "total": 23
+   },
+   "raised_by": {
+    "AG-001": [
+     "code_review"
+    ],
+    "AG-002": [
+     "code_review",
+     "bug_detection"
+    ],
+    "AG-003": [
+     "code_review",
+     "bug_detection"
+    ],
+    "AG-004": [
+     "code_review",
+     "bug_detection"
+    ],
+    "AG-005": [
+     "code_review",
+     "bug_detection"
+    ],
+    "AG-006": [
+     "code_review",
+     "bug_detection"
+    ],
+    "AG-007": [
+     "code_review",
+     "bug_detection"
+    ],
+    "AG-008": [
+     "code_review"
+    ],
+    "AG-009": [
+     "code_review",
+     "bug_detection"
+    ],
+    "AG-010": [
+     "code_review",
+     "bug_detection"
+    ],
+    "AG-011": [
+     "code_review",
+     "bug_detection"
+    ],
+    "AG-012": [
+     "code_review",
+     "bug_detection"
+    ],
+    "AG-013": [
+     "code_review",
+     "bug_detection"
+    ],
+    "AG-014": [
+     "code_review",
+     "bug_detection"
+    ],
+    "AG-015": [
+     "bug_detection"
+    ],
+    "AG-016": [
+     "code_review"
+    ],
+    "AG-017": [
+     "code_review"
+    ],
+    "AG-018": [
+     "code_review"
+    ],
+    "AG-019": [
+     "code_review"
+    ],
+    "AG-020": [
+     "code_review"
+    ],
+    "AG-021": [
+     "code_review"
+    ],
+    "AG-022": [
+     "code_review"
+    ],
+    "AG-023": [
+     "code_review"
+    ]
+   },
+   "finding_list": [
+    {
+     "id": "AG-001",
+     "file": "config/settings.yaml",
+     "start": 6,
+     "end": 6,
+     "category": "security",
+     "severity": "critical",
+     "title": "Possible AWS access key committed to the repository"
+    },
+    {
+     "id": "AG-002",
+     "file": "shop/pricing.py",
+     "start": 59,
+     "end": 59,
+     "category": "bug",
+     "severity": "high",
+     "title": "F821: Undefined name `TAX_RATE`"
+    },
+    {
+     "id": "AG-003",
+     "file": "shop/auth.py",
+     "start": 19,
+     "end": 19,
+     "category": "security",
+     "severity": "high",
+     "title": "S307: Use of possibly insecure function; consider using `ast.literal_eval`"
+    },
+    {
+     "id": "AG-004",
+     "file": "shop/auth.py",
+     "start": 23,
+     "end": 23,
+     "category": "security",
+     "severity": "high",
+     "title": "S602: `subprocess` call with `shell=True` identified, security issue"
+    },
+    {
+     "id": "AG-005",
+     "file": "shop/db.py",
+     "start": 15,
+     "end": 15,
+     "category": "security",
+     "severity": "high",
+     "title": "S608: Possible SQL injection vector through string-based query construction"
+    },
+    {
+     "id": "AG-006",
+     "file": "shop/auth.py",
+     "start": 15,
+     "end": 15,
+     "category": "security",
+     "severity": "high",
+     "title": "S301: `pickle` and modules that wrap it can be unsafe when used to deserialize untrusted data, possible security issue"
+    },
+    {
+     "id": "AG-007",
+     "file": "shop/db.py",
+     "start": 6,
+     "end": 6,
+     "category": "security",
+     "severity": "high",
+     "title": "S105: Possible hardcoded password assigned to: \"DB_PASSWORD\""
+    },
+    {
+     "id": "AG-008",
+     "file": "shop/pricing.py",
+     "start": 4,
+     "end": 4,
+     "category": "maintainability",
+     "severity": "medium",
+     "title": "High cyclomatic complexity in compute_price (16)"
+    },
+    {
+     "id": "AG-009",
+     "file": "shop/db.py",
+     "start": 35,
+     "end": 36,
+     "category": "error_handling",
+     "severity": "medium",
+     "title": "Broad exception silently swallowed"
+    },
+    {
+     "id": "AG-010",
+     "file": "shop/pricing.py",
+     "start": 54,
+     "end": 55,
+     "category": "error_handling",
+     "severity": "medium",
+     "title": "Broad exception silently swallowed"
+    },
+    {
+     "id": "AG-011",
+     "file": "shop/db.py",
+     "start": 20,
+     "end": 20,
+     "category": "bug",
+     "severity": "medium",
+     "title": "B006: Do not use mutable data structures for argument defaults"
+    },
+    {
+     "id": "AG-012",
+     "file": "shop/auth.py",
+     "start": 27,
+     "end": 27,
+     "category": "security",
+     "severity": "medium",
+     "title": "S113: Probable use of `requests` call without timeout"
+    },
+    {
+     "id": "AG-013",
+     "file": "shop/auth.py",
+     "start": 11,
+     "end": 11,
+     "category": "security",
+     "severity": "medium",
+     "title": "S324: Probable use of insecure hash functions in `hashlib`: `md5`"
+    },
+    {
+     "id": "AG-014",
+     "file": "shop/db.py",
+     "start": 26,
+     "end": 26,
+     "category": "bug",
+     "severity": "medium",
+     "title": "File opened without a context manager"
+    },
+    {
+     "id": "AG-015",
+     "file": "shop/pricing.py",
+     "start": 42,
+     "end": 42,
+     "category": "edge_case",
+     "severity": "medium",
+     "title": "Division by `len(prices)` with no zero check"
+    },
+    {
+     "id": "AG-016",
+     "file": "shop/db.py",
+     "start": 3,
+     "end": 3,
+     "category": "quality",
+     "severity": "low",
+     "title": "F401: `os` imported but unused"
+    },
+    {
+     "id": "AG-017",
+     "file": "shop/pricing.py",
+     "start": 46,
+     "end": 46,
+     "category": "standards",
+     "severity": "low",
+     "title": "E711: Comparison to `None` should be `cond is None`"
+    },
+    {
+     "id": "AG-018",
+     "file": "shop/pricing.py",
+     "start": 4,
+     "end": 4,
+     "category": "documentation",
+     "severity": "info",
+     "title": "Missing docstring on public function compute_price"
+    },
+    {
+     "id": "AG-019",
+     "file": "shop/db.py",
+     "start": 13,
+     "end": 13,
+     "category": "testing",
+     "severity": "info",
+     "title": "No test references find_user"
+    },
+    {
+     "id": "AG-020",
+     "file": "shop/db.py",
+     "start": 31,
+     "end": 31,
+     "category": "testing",
+     "severity": "info",
+     "title": "No test references delete_order"
+    },
+    {
+     "id": "AG-021",
+     "file": "shop/pricing.py",
+     "start": 4,
+     "end": 4,
+     "category": "testing",
+     "severity": "info",
+     "title": "No test references compute_price"
+    },
+    {
+     "id": "AG-022",
+     "file": "shop/pricing.py",
+     "start": 51,
+     "end": 51,
+     "category": "testing",
+     "severity": "info",
+     "title": "No test references parse_quantity"
+    },
+    {
+     "id": "AG-023",
+     "file": "shop/utils.py",
+     "start": 18,
+     "end": 18,
+     "category": "testing",
+     "severity": "info",
+     "title": "No test references clamp"
+    }
+   ]
+  }
+ },
+ {
+  "configuration": "static_llm_rag",
+  "code_review": {
+   "seconds": 39.18,
+   "findings": 23,
+   "score": {
+    "expected": 17,
+    "matched": 17,
+    "tp": 14,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "f1": 1.0,
+    "recall": 1.0,
+    "recall_static": 1.0,
+    "recall_llm": 1.0,
+    "defect_findings": 14,
+    "defect_true_positives": 14,
+    "defect_precision": 1.0,
+    "negative_file_false_positives": 0,
+    "mean_line_error": 0.11764705882352941
+   },
+   "usage": {
+    "calls": 12,
+    "input_tokens": 12264,
+    "output_tokens": 13900,
+    "parse_retries": 0,
+    "failed_calls": 0,
+    "thinking_tokens": 0,
+    "calls_without_token_usage": 0,
+    "cache_hits": 0
+   },
+   "categories": [
+    "bug",
+    "documentation",
+    "edge_case",
+    "error_handling",
+    "maintainability",
+    "quality",
+    "security",
+    "standards",
+    "testing"
+   ],
+   "finding_list": [
+    {
+     "id": "CR-001",
+     "file": "config/settings.yaml",
+     "start": 6,
+     "end": 6,
+     "category": "security",
+     "severity": "critical",
+     "title": "Possible AWS access key committed to the repository"
+    },
+    {
+     "id": "CR-002",
+     "file": "shop/auth.py",
+     "start": 11,
+     "end": 11,
+     "category": "security",
+     "severity": "high",
+     "title": "Insecure password hashing with MD5"
+    },
+    {
+     "id": "CR-003",
+     "file": "shop/auth.py",
+     "start": 15,
+     "end": 15,
+     "category": "security",
+     "severity": "high",
+     "title": "Unsafe deserialization with pickle"
+    },
+    {
+     "id": "CR-004",
+     "file": "shop/auth.py",
+     "start": 19,
+     "end": 19,
+     "category": "security",
+     "severity": "high",
+     "title": "Unsafe eval leading to code execution"
+    },
+    {
+     "id": "CR-005",
+     "file": "shop/auth.py",
+     "start": 23,
+     "end": 23,
+     "category": "security",
+     "severity": "high",
+     "title": "Command injection risk in ping_host"
+    },
+    {
+     "id": "CR-006",
+     "file": "shop/pricing.py",
+     "start": 58,
+     "end": 59,
+     "category": "bug",
+     "severity": "high",
+     "title": "Undefined constant TAX_RATE"
+    },
+    {
+     "id": "CR-007",
+     "file": "shop/db.py",
+     "start": 15,
+     "end": 15,
+     "category": "security",
+     "severity": "high",
+     "title": "S608: Possible SQL injection vector through string-based query construction"
+    },
+    {
+     "id": "CR-008",
+     "file": "shop/db.py",
+     "start": 6,
+     "end": 6,
+     "category": "security",
+     "severity": "high",
+     "title": "S105: Possible hardcoded password assigned to: \"DB_PASSWORD\""
+    },
+    {
+     "id": "CR-009",
+     "file": "shop/auth.py",
+     "start": 27,
+     "end": 27,
+     "category": "security",
+     "severity": "medium",
+     "title": "Network request without timeout"
+    },
+    {
+     "id": "CR-010",
+     "file": "shop/pricing.py",
+     "start": 4,
+     "end": 38,
+     "category": "maintainability",
+     "severity": "medium",
+     "title": "Complex, deeply nested `compute_price` function"
+    },
+    {
+     "id": "CR-011",
+     "file": "shop/pricing.py",
+     "start": 54,
+     "end": 55,
+     "category": "error_handling",
+     "severity": "medium",
+     "title": "Broad exception caught and swallowed"
+    },
+    {
+     "id": "CR-012",
+     "file": "shop/db.py",
+     "start": 35,
+     "end": 36,
+     "category": "error_handling",
+     "severity": "medium",
+     "title": "Broad exception silently swallowed"
+    },
+    {
+     "id": "CR-013",
+     "file": "shop/db.py",
+     "start": 20,
+     "end": 20,
+     "category": "bug",
+     "severity": "medium",
+     "title": "B006: Do not use mutable data structures for argument defaults"
+    },
+    {
+     "id": "CR-014",
+     "file": "shop/pricing.py",
+     "start": 41,
+     "end": 42,
+     "category": "edge_case",
+     "severity": "medium",
+     "title": "Division by zero in `average_price`"
+    },
+    {
+     "id": "CR-015",
+     "file": "shop/db.py",
+     "start": 26,
+     "end": 26,
+     "category": "bug",
+     "severity": "medium",
+     "title": "File opened without a context manager"
+    },
+    {
+     "id": "CR-016",
+     "file": "shop/pricing.py",
+     "start": 46,
+     "end": 46,
+     "category": "standards",
+     "severity": "low",
+     "title": "Improper comparison to None"
+    },
+    {
+     "id": "CR-017",
+     "file": "shop/utils.py",
+     "start": 18,
+     "end": 22,
+     "category": "testing",
+     "severity": "low",
+     "title": "Missing unit tests for public function `clamp`"
+    },
+    {
+     "id": "CR-018",
+     "file": "shop/pricing.py",
+     "start": 4,
+     "end": 38,
+     "category": "testing",
+     "severity": "low",
+     "title": "Missing tests for `compute_price`"
+    },
+    {
+     "id": "CR-019",
+     "file": "shop/pricing.py",
+     "start": 51,
+     "end": 55,
+     "category": "testing",
+     "severity": "low",
+     "title": "Missing tests for `parse_quantity`"
+    },
+    {
+     "id": "CR-020",
+     "file": "shop/db.py",
+     "start": 3,
+     "end": 3,
+     "category": "quality",
+     "severity": "low",
+     "title": "F401: `os` imported but unused"
+    },
+    {
+     "id": "CR-021",
+     "file": "shop/pricing.py",
+     "start": 4,
+     "end": 4,
+     "category": "documentation",
+     "severity": "info",
+     "title": "Missing docstring on public function compute_price"
+    },
+    {
+     "id": "CR-022",
+     "file": "shop/db.py",
+     "start": 13,
+     "end": 13,
+     "category": "testing",
+     "severity": "info",
+     "title": "No test references find_user"
+    },
+    {
+     "id": "CR-023",
+     "file": "shop/db.py",
+     "start": 31,
+     "end": 31,
+     "category": "testing",
+     "severity": "info",
+     "title": "No test references delete_order"
+    }
+   ]
+  },
+  "bug_detection": {
+   "seconds": 29.9,
+   "findings": 13,
+   "score": {
+    "expected": 17,
+    "matched": 13,
+    "tp": 13,
+    "fp": 0,
+    "fn": 4,
+    "precision": 1.0,
+    "f1": 0.8666666666666666,
+    "recall": 0.7647058823529411,
+    "recall_static": 0.75,
+    "recall_llm": 1.0,
+    "defect_findings": 13,
+    "defect_true_positives": 13,
+    "defect_precision": 1.0,
+    "negative_file_false_positives": 0,
+    "mean_line_error": 0.0
+   },
+   "usage": {
+    "calls": 12,
+    "input_tokens": 12145,
+    "output_tokens": 11890,
+    "parse_retries": 0,
+    "failed_calls": 0,
+    "thinking_tokens": 0,
+    "calls_without_token_usage": 0,
+    "cache_hits": 0
+   },
+   "categories": [
+    "bug",
+    "edge_case",
+    "error_handling",
+    "security"
+   ],
+   "finding_list": [
+    {
+     "id": "BD-001",
+     "file": "shop/auth.py",
+     "start": 11,
+     "end": 11,
+     "category": "security",
+     "severity": "high",
+     "title": "Insecure password hashing with MD5"
+    },
+    {
+     "id": "BD-002",
+     "file": "shop/auth.py",
+     "start": 15,
+     "end": 15,
+     "category": "security",
+     "severity": "high",
+     "title": "S301: `pickle` and modules that wrap it can be unsafe when used to deserialize untrusted data, possible security issue"
+    },
+    {
+     "id": "BD-003",
+     "file": "shop/auth.py",
+     "start": 19,
+     "end": 19,
+     "category": "security",
+     "severity": "high",
+     "title": "S307: Use of possibly insecure function; consider using `ast.literal_eval`"
+    },
+    {
+     "id": "BD-004",
+     "file": "shop/auth.py",
+     "start": 23,
+     "end": 23,
+     "category": "security",
+     "severity": "high",
+     "title": "Command injection risk with subprocess.call and shell=True"
+    },
+    {
+     "id": "BD-005",
+     "file": "shop/db.py",
+     "start": 15,
+     "end": 16,
+     "category": "security",
+     "severity": "high",
+     "title": "SQL injection via unsanitized username"
+    },
+    {
+     "id": "BD-006",
+     "file": "shop/pricing.py",
+     "start": 42,
+     "end": 42,
+     "category": "edge_case",
+     "severity": "high",
+     "title": "Division by `len(prices)` with no zero check"
+    },
+    {
+     "id": "BD-007",
+     "file": "shop/pricing.py",
+     "start": 59,
+     "end": 59,
+     "category": "bug",
+     "severity": "high",
+     "title": "Undefined TAX_RATE constant causes NameError"
+    },
+    {
+     "id": "BD-008",
+     "file": "shop/db.py",
+     "start": 6,
+     "end": 6,
+     "category": "security",
+     "severity": "high",
+     "title": "Hardcoded database password"
+    },
+    {
+     "id": "BD-009",
+     "file": "shop/auth.py",
+     "start": 27,
+     "end": 27,
+     "category": "security",
+     "severity": "medium",
+     "title": "Network request without timeout may hang indefinitely"
+    },
+    {
+     "id": "BD-010",
+     "file": "shop/db.py",
+     "start": 20,
+     "end": 22,
+     "category": "bug",
+     "severity": "medium",
+     "title": "Shared mutable default list in add_items"
+    },
+    {
+     "id": "BD-011",
+     "file": "shop/db.py",
+     "start": 35,
+     "end": 36,
+     "category": "error_handling",
+     "severity": "medium",
+     "title": "Broad exception silently swallowed"
+    },
+    {
+     "id": "BD-012",
+     "file": "shop/pricing.py",
+     "start": 54,
+     "end": 55,
+     "category": "error_handling",
+     "severity": "medium",
+     "title": "Broad exception silently swallowed"
+    },
+    {
+     "id": "BD-013",
+     "file": "shop/db.py",
+     "start": 26,
+     "end": 28,
+     "category": "bug",
+     "severity": "medium",
+     "title": "File opened without a context manager"
+    }
+   ]
+  },
+  "orchestrated": {
+   "seconds": 31.0,
+   "findings": 24,
+   "score": {
+    "expected": 17,
+    "matched": 17,
+    "tp": 14,
+    "fp": 1,
+    "fn": 0,
+    "precision": 0.9333333333333333,
+    "f1": 0.9655172413793104,
+    "recall": 1.0,
+    "recall_static": 1.0,
+    "recall_llm": 1.0,
+    "defect_findings": 15,
+    "defect_true_positives": 14,
+    "defect_precision": 0.9333333333333333,
+    "negative_file_false_positives": 0,
+    "mean_line_error": 0.7058823529411765
+   },
+   "usage": {
+    "calls": 24,
+    "input_tokens": 23886,
+    "output_tokens": 25359,
+    "parse_retries": 0,
+    "failed_calls": 0,
+    "thinking_tokens": 0,
+    "calls_without_token_usage": 0,
+    "cache_hits": 0
+   },
+   "categories": [
+    "bug",
+    "documentation",
+    "edge_case",
+    "error_handling",
+    "maintainability",
+    "quality",
+    "security",
+    "standards",
+    "testing"
+   ],
+   "aggregation": {
+    "agents": [
+     "code_review",
+     "bug_detection"
+    ],
+    "findings_in": {
+     "code_review": 23,
+     "bug_detection": 14
+    },
+    "unique": {
+     "code_review": 10,
+     "bug_detection": 1
+    },
+    "shared": 13,
+    "merged": 13,
+    "total": 24
+   },
+   "raised_by": {
+    "AG-001": [
+     "code_review"
+    ],
+    "AG-002": [
+     "code_review",
+     "bug_detection"
+    ],
+    "AG-003": [
+     "code_review",
+     "bug_detection"
+    ],
+    "AG-004": [
+     "code_review",
+     "bug_detection"
+    ],
+    "AG-005": [
+     "code_review",
+     "bug_detection"
+    ],
+    "AG-006": [
+     "code_review",
+     "bug_detection"
+    ],
+    "AG-007": [
+     "code_review",
+     "bug_detection"
+    ],
+    "AG-008": [
+     "code_review",
+     "bug_detection"
+    ],
+    "AG-009": [
+     "code_review",
+     "bug_detection"
+    ],
+    "AG-010": [
+     "code_review",
+     "bug_detection"
+    ],
+    "AG-011": [
+     "code_review",
+     "bug_detection"
+    ],
+    "AG-012": [
+     "code_review"
+    ],
+    "AG-013": [
+     "code_review",
+     "bug_detection"
+    ],
+    "AG-014": [
+     "bug_detection",
+     "code_review"
+    ],
+    "AG-015": [
+     "code_review",
+     "bug_detection"
+    ],
+    "AG-016": [
+     "bug_detection"
+    ],
+    "AG-017": [
+     "code_review"
+    ],
+    "AG-018": [
+     "code_review"
+    ],
+    "AG-019": [
+     "code_review"
+    ],
+    "AG-020": [
+     "code_review"
+    ],
+    "AG-021": [
+     "code_review"
+    ],
+    "AG-022": [
+     "code_review"
+    ],
+    "AG-023": [
+     "code_review"
+    ],
+    "AG-024": [
+     "code_review"
+    ]
+   },
+   "finding_list": [
+    {
+     "id": "AG-001",
+     "file": "config/settings.yaml",
+     "start": 6,
+     "end": 6,
+     "category": "security",
+     "severity": "critical",
+     "title": "Possible AWS access key committed to the repository"
+    },
+    {
+     "id": "AG-002",
+     "file": "shop/auth.py",
+     "start": 10,
+     "end": 11,
+     "category": "security",
+     "severity": "high",
+     "title": "Insecure password hashing with MD5"
+    },
+    {
+     "id": "AG-003",
+     "file": "shop/auth.py",
+     "start": 14,
+     "end": 15,
+     "category": "security",
+     "severity": "high",
+     "title": "Unsafe deserialization using pickle"
+    },
+    {
+     "id": "AG-004",
+     "file": "shop/auth.py",
+     "start": 18,
+     "end": 19,
+     "category": "security",
+     "severity": "high",
+     "title": "Use of eval on untrusted input"
+    },
+    {
+     "id": "AG-005",
+     "file": "shop/auth.py",
+     "start": 22,
+     "end": 23,
+     "category": "security",
+     "severity": "high",
+     "title": "Shell injection risk in ping_host"
+    },
+    {
+     "id": "AG-006",
+     "file": "shop/auth.py",
+     "start": 26,
+     "end": 27,
+     "category": "security",
+     "severity": "high",
+     "title": "Network request without timeout"
+    },
+    {
+     "id": "AG-007",
+     "file": "shop/db.py",
+     "start": 6,
+     "end": 6,
+     "category": "security",
+     "severity": "high",
+     "title": "Hardcoded database password"
+    },
+    {
+     "id": "AG-008",
+     "file": "shop/db.py",
+     "start": 15,
+     "end": 16,
+     "category": "security",
+     "severity": "high",
+     "title": "SQL injection risk in `find_user`"
+    },
+    {
+     "id": "AG-009",
+     "file": "shop/pricing.py",
+     "start": 59,
+     "end": 59,
+     "category": "bug",
+     "severity": "high",
+     "title": "Undefined TAX_RATE causes NameError"
+    },
+    {
+     "id": "AG-010",
+     "file": "shop/db.py",
+     "start": 20,
+     "end": 22,
+     "category": "bug",
+     "severity": "medium",
+     "title": "Mutable default argument creates shared state"
+    },
+    {
+     "id": "AG-011",
+     "file": "shop/db.py",
+     "start": 31,
+     "end": 36,
+     "category": "error_handling",
+     "severity": "medium",
+     "title": "Swallowed exception in `delete_order`"
+    },
+    {
+     "id": "AG-012",
+     "file": "shop/pricing.py",
+     "start": 4,
+     "end": 38,
+     "category": "maintainability",
+     "severity": "medium",
+     "title": "compute_price has high cyclomatic complexity and many parameters"
+    },
+    {
+     "id": "AG-013",
+     "file": "shop/pricing.py",
+     "start": 41,
+     "end": 42,
+     "category": "edge_case",
+     "severity": "medium",
+     "title": "average_price does not handle empty list"
+    },
+    {
+     "id": "AG-014",
+     "file": "shop/pricing.py",
+     "start": 52,
+     "end": 55,
+     "category": "error_handling",
+     "severity": "medium",
+     "title": "Broad exception caught and silently ignored"
+    },
+    {
+     "id": "AG-015",
+     "file": "shop/db.py",
+     "start": 26,
+     "end": 28,
+     "category": "bug",
+     "severity": "medium",
+     "title": "File opened without a context manager"
+    },
+    {
+     "id": "AG-016",
+     "file": "shop/auth.py",
+     "start": 27,
+     "end": 27,
+     "category": "error_handling",
+     "severity": "medium",
+     "title": "Network request without timeout may hang indefinitely"
+    },
+    {
+     "id": "AG-017",
+     "file": "shop/db.py",
+     "start": 3,
+     "end": 3,
+     "category": "quality",
+     "severity": "low",
+     "title": "Unused import `os`"
+    },
+    {
+     "id": "AG-018",
+     "file": "shop/pricing.py",
+     "start": 4,
+     "end": 4,
+     "category": "documentation",
+     "severity": "low",
+     "title": "Missing docstring for compute_price"
+    },
+    {
+     "id": "AG-019",
+     "file": "shop/pricing.py",
+     "start": 46,
+     "end": 46,
+     "category": "standards",
+     "severity": "low",
+     "title": "Improper comparison to None"
+    },
+    {
+     "id": "AG-020",
+     "file": "shop/utils.py",
+     "start": 18,
+     "end": 22,
+     "category": "testing",
+     "severity": "low",
+     "title": "Missing unit tests for clamp function"
+    },
+    {
+     "id": "AG-021",
+     "file": "shop/db.py",
+     "start": 13,
+     "end": 13,
+     "category": "testing",
+     "severity": "info",
+     "title": "No test references find_user"
+    },
+    {
+     "id": "AG-022",
+     "file": "shop/db.py",
+     "start": 31,
+     "end": 31,
+     "category": "testing",
+     "severity": "info",
+     "title": "No test references delete_order"
+    },
+    {
+     "id": "AG-023",
+     "file": "shop/pricing.py",
+     "start": 4,
+     "end": 4,
+     "category": "testing",
+     "severity": "info",
+     "title": "No test references compute_price"
+    },
+    {
+     "id": "AG-024",
+     "file": "shop/pricing.py",
+     "start": 51,
+     "end": 51,
+     "category": "testing",
+     "severity": "info",
+     "title": "No test references parse_quantity"
+    }
+   ]
+  }
+ }
+]

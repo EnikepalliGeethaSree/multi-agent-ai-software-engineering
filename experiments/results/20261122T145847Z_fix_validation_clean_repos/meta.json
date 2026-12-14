@@ -1,0 +1,14 @@
+{
+ "created": "20261122T145847Z",
+ "image": "python:3.11-slim",
+ "runs": {
+  "requests": "20261111T115458Z_cleanrepo_requests_static_llm_rag",
+  "flask": "20261111T115751Z_cleanrepo_flask_static_llm_rag",
+  "pydantic": "20261111T120830Z_cleanrepo_pydantic_static_llm_rag"
+ },
+ "test_commands": {
+  "requests": "python -m pytest tests -q -p no:cacheprovider -n 4",
+  "flask": "python -m pytest tests -q -p no:cacheprovider -n 4",
+  "pydantic": "python -m pytest tests -q -p no:cacheprovider -n 4"
+ }
+}

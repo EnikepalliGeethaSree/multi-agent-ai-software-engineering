@@ -1,10 +1,9 @@
-import { useState } from "react";
 import { useOutletContext, useSearchParams } from "react-router-dom";
 import { api } from "../api/client";
-import type { BenchmarkRow, LLMStatus, PerformanceRecord } from "../api/types";
-import { BeforeAfter, BenchmarkTable, ProviderCard, ReviewPerformance } from "../components/PerformancePanels";
+import type { LLMStatus, PerformanceRecord } from "../api/types";
+import { ProviderCard, ReviewPerformance } from "../components/PerformancePanels";
 import { ScatterChart, type ScatterPoint } from "../components/ScatterChart";
-import { Card, EmptyState, ErrorBanner, Spinner } from "../components/ui";
+import { EmptyState, ErrorBanner, Spinner } from "../components/ui";
 import { dateTime } from "../lib/format";
 import { useApi } from "../lib/hooks";
 
@@ -32,43 +31,25 @@ function fromReviews(reviews: PerformanceRecord[]): Measured[] {
     .map((r) => ({ ...r, key: r.review_id, source: `review, ${r.run_type} run` }));
 }
 
-function fromBenchmark(rows: BenchmarkRow[], name: string): Measured[] {
-  return rows
-    .filter((r) => r.status === "complete" && r.run_type === "cold")
-    .map((r, i) => ({ ...r, key: `${name}-${i}`, source: `benchmark round ${r.repeat}, ${r.category}` }));
-}
-
 export default function Performance() {
   const { llm } = useOutletContext<{ llm: LLMStatus | null }>();
   const [params, setParams] = useSearchParams();
   const reviews = useApi(() => api.performanceReviews(), []);
-  const benchmarks = useApi(() => api.benchmarks(), []);
-  const comparison = useApi(() => api.beforeAfter(), []);
-  const [benchmarkName, setBenchmarkName] = useState<string | null>(null);
-
-  const selectedBenchmark = benchmarks.data?.find((b) => b.name === benchmarkName) ?? benchmarks.data?.[0] ?? null;
-  const detail = useApi(
-    () => (selectedBenchmark ? api.benchmark(selectedBenchmark.name) : Promise.resolve(null)),
-    [selectedBenchmark?.name],
-  );
   const reviewId = params.get("review") ?? reviews.data?.[0]?.review_id ?? null;
   const review = useApi(() => (reviewId ? api.performanceReview(reviewId) : Promise.resolve(null)), [reviewId]);
 
-  const runs = [
-    ...fromReviews(reviews.data ?? []),
-    ...(selectedBenchmark && detail.data ? fromBenchmark(detail.data.runs, selectedBenchmark.name) : []),
-  ];
+  const runs = fromReviews(reviews.data ?? []);
   const bySize = pointsFor(runs, (r) => r.file_size_kb);
   const byLines = pointsFor(runs, (r) => r.lines_of_code);
   const byTokens = pointsFor(runs, (r) => r.input_tokens);
-  const error = reviews.error ?? benchmarks.error;
+  const error = reviews.error;
 
   return (
     <div className="space-y-4">
       <div>
         <h1 className="text-xl font-semibold text-ink">Performance analysis</h1>
         <p className="mt-1 text-sm text-ink-2">
-          Measured from saved reviews and benchmark runs. A value that was not measured shows as “Unavailable”, not zero.
+          Measured from the reviews run on this dashboard. Only measured values are shown.
         </p>
       </div>
       {error && <ErrorBanner title="Could not load performance data" message={error} />}
@@ -103,51 +84,19 @@ export default function Performance() {
       )}
 
       <h2 className="pt-2 text-base font-semibold text-ink">File size and execution time</h2>
-      <p className="-mt-2 text-xs text-ink-3">Complete reviews, plus the cold runs of the selected benchmark.</p>
+      <p className="-mt-2 text-xs text-ink-3">Complete reviews run on this dashboard.</p>
       <div className="grid gap-3 lg:grid-cols-2">
-        <ScatterChart title="File size vs execution time" xLabel="File size (KB)" yLabel="Total seconds" {...bySize} />
-        <ScatterChart title="Lines of code vs execution time" xLabel="Lines of code" yLabel="Total seconds" {...byLines} />
+        <ScatterChart title="File size vs execution time" xLabel="File size (KB)" yLabel="Total seconds" points={bySize.points} />
+        <ScatterChart title="Lines of code vs execution time" xLabel="Lines of code" yLabel="Total seconds" points={byLines.points} />
         <ScatterChart
           title="Input tokens vs execution time"
           xLabel="Input tokens"
           yLabel="Total seconds"
           emptyText="No run has token counts yet: they need a real LLM run."
-          {...byTokens}
+          points={byTokens.points}
         />
       </div>
 
-      <h2 className="pt-2 text-base font-semibold text-ink">Benchmark history</h2>
-      {benchmarks.data && benchmarks.data.length === 0 ? (
-        <EmptyState title="No benchmark runs yet">
-          Run <code className="font-mono text-xs">python -m marl_agents.evaluation.benchmark_runtime</code>
-        </EmptyState>
-      ) : (
-        selectedBenchmark && (
-          <Card
-            title={dateTime(selectedBenchmark.started_at)}
-            action={
-              <select
-                aria-label="Benchmark run"
-                value={selectedBenchmark.name}
-                onChange={(e) => setBenchmarkName(e.target.value)}
-                className="max-w-64 rounded-lg border border-line bg-surface px-2 py-1 text-xs text-ink-2"
-              >
-                {benchmarks.data!.map((b) => (
-                  <option key={b.name} value={b.name}>
-                    {dateTime(b.started_at)} · {b.mode} · {b.conditions.model ?? "no LLM"}
-                  </option>
-                ))}
-              </select>
-            }
-          >
-            <BenchmarkTable run={selectedBenchmark} />
-          </Card>
-        )
-      )}
-
-      <h2 className="pt-2 text-base font-semibold text-ink">Original vs improved</h2>
-      {comparison.error && <ErrorBanner title="Could not load the comparison" message={comparison.error} />}
-      {comparison.data && <BeforeAfter table={comparison.data} />}
     </div>
   );
 }

@@ -11,8 +11,9 @@ import threading
 import time
 import uuid
 from collections import Counter
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
@@ -116,6 +117,7 @@ class CodeReviewAgent(BaseAgent):
         analyzers: list[StaticAnalyzer] | None = None,
         progress: Callable[[str], None] | None = None,
         classifier: ChangeClassifier | None = None,
+        on_stage: Callable[[str, str], None] | None = None,
     ) -> None:
         self.settings = settings or load_settings()
         mode = self.settings.review.mode
@@ -130,6 +132,9 @@ class CodeReviewAgent(BaseAgent):
         self.analyzers = analyzers
         self.progress = progress or (lambda msg: logger.info(msg))
         self.classifier = classifier
+        # Observer for stage boundaries: on_stage(stage, "running" | "completed" | "failed").
+        # Used by the dashboard's live monitor; it never changes what the review does.
+        self.on_stage = on_stage
         self.last_timer: RunTimer | None = None  # survives a run that raises
         self.last_usage: Usage | None = None
         self._quota_stats: dict[str, Any] | None = None
@@ -243,6 +248,26 @@ class CodeReviewAgent(BaseAgent):
         assert request.repo_path is not None
         return load_repository(request.repo_path, settings.ingestion)
 
+    # ---- stage events (observation only) --------------------------------------------------------
+
+    def _emit_stage(self, stage: str, status: str) -> None:
+        if self.on_stage is None:
+            return
+        try:
+            self.on_stage(stage, status)
+        except Exception:  # a broken observer must not break the review
+            logger.exception("stage observer failed on %s/%s", stage, status)
+
+    @contextmanager
+    def _stage(self, stage: str) -> Iterator[None]:
+        self._emit_stage(stage, "running")
+        try:
+            yield
+        except BaseException:
+            self._emit_stage(stage, "failed")
+            raise
+        self._emit_stage(stage, "completed")
+
     # ---- main entry point ----------------------------------------------------------------------
 
     def run(self, request: AgentRequest) -> ReviewResult:
@@ -251,10 +276,16 @@ class CodeReviewAgent(BaseAgent):
         wait_start = self.rate_limit_wait()
         timings: dict[str, float] = {}
         t = time.perf_counter()
-        with timer.span("load_repository", INGESTION):
-            repo = self.load(request, self.settings)
+        with self._stage("ingestion"):
+            with timer.span("load_repository", INGESTION):
+                repo = self.load(request, self.settings)
+            try:
+                index = RepoIndex.build(repo, timer)
+            except BaseException:
+                if not request.options.get("keep_workspace"):
+                    repo.cleanup()
+                raise
         try:
-            index = RepoIndex.build(repo, timer)
             timings["ingest_parse"] = time.perf_counter() - t
             return self.review_repository(
                 repo, index, request, started, timings, timer=timer, wait_start=wait_start
@@ -317,6 +348,7 @@ class CodeReviewAgent(BaseAgent):
         static: list[Finding] = []
         raw_by_analyzer: dict[str, int] = {}
         if cfg.mode != "llm_only":
+            self._emit_stage("static_analysis", "running")
             static_files = targets + [
                 f.path for f in repo.files if f.language != "python" and f.kind is FileKind.CONFIG
             ]
@@ -344,6 +376,7 @@ class CodeReviewAgent(BaseAgent):
             if failed_analyzers:
                 stats["analyzers_failed"] = failed_analyzers
                 stats["review_status"] = "partial"
+            self._emit_stage("static_analysis", "completed")
         timings["static_analysis"] = time.perf_counter() - t
         stats["static_findings_raw"] = raw_by_analyzer
         self.progress(f"static analysis: {len(static)} raw findings")
@@ -354,14 +387,17 @@ class CodeReviewAgent(BaseAgent):
         outcomes: list[UnitOutcome] = []
         if cfg.mode != "static_only":
             t = time.perf_counter()
-            retriever = self._make_retriever()
-            if retriever is not None:
-                with timer.span("chunk_embed_store", RAG_INDEX):
-                    idx_stats = retriever.index_repository(index)
-                stats["rag_index"] = {
-                    "chunks": idx_stats.chunks,
-                    "by_source_type": idx_stats.by_source_type,
-                }
+            retriever = None
+            if self.settings.rag.enabled:
+                with self._stage("rag_index"):
+                    retriever = self._make_retriever()
+                    if retriever is not None:
+                        with timer.span("chunk_embed_store", RAG_INDEX):
+                            idx_stats = retriever.index_repository(index)
+                        stats["rag_index"] = {
+                            "chunks": idx_stats.chunks,
+                            "by_source_type": idx_stats.by_source_type,
+                        }
             timings["rag_index"] = time.perf_counter() - t
 
             builder = None
@@ -397,7 +433,8 @@ class CodeReviewAgent(BaseAgent):
             if plan.classifier:
                 stats["classifier"] = plan.classifier
             t = time.perf_counter()
-            outcomes = self._review_units(repo, units, plan, static, builder, run_usage, timer)
+            with self._stage("llm_review"):  # RAG retrieval runs per unit, inside this stage
+                outcomes = self._review_units(repo, units, plan, static, builder, run_usage, timer)
             timings["llm_review"] = time.perf_counter() - t
             self._record_unit_stats(stats, outcomes, plan, errors)
             rag_errors = list(dict.fromkeys(builder.errors)) if builder is not None else []
@@ -451,6 +488,7 @@ class CodeReviewAgent(BaseAgent):
                 stats["llm_usage"] = run_usage.snapshot()
 
         # 3. validate static findings (file/lines exist, diff scope) ------------------------------
+        self._emit_stage("validation", "running")
         static_validator = FindingValidator(repo, cfg.require_llm_evidence, scope, cfg.scope_slack)
         with timer.span("static_validation", VALIDATION):
             static_report = validate_all(static_validator, static)
@@ -478,6 +516,7 @@ class CodeReviewAgent(BaseAgent):
             )
         stats["filtered_low_confidence"] = len(ruled) - len(kept)
         timings["postprocess"] = time.perf_counter() - t
+        self._emit_stage("validation", "completed")
 
         # 5. suggested fixes for the top findings (LLM-written, verified by re-analysis) -----------
         fixes_allowed = "quota" not in stats  # no calls that are bound to fail
@@ -498,7 +537,7 @@ class CodeReviewAgent(BaseAgent):
                 run_usage,
                 progress=self.progress,
             )
-            with timer.span("fix_generation", OTHER):
+            with self._stage("fixes"), timer.span("fix_generation", OTHER):
                 final = fixer.run(final)
             stats["fixes"] = fixer.stats.as_dict()
             timings["suggested_fixes"] = time.perf_counter() - t

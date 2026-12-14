@@ -417,3 +417,23 @@ statistics, and their counts are always shown.
      the label to "parses as Python".
 - So the experiment was not run, and neither test nor dev samples were substituted. The classifier gate
   result stays the existing dev-sample ablation, reported as tuning data, not an independent test.
+
+## D42 - Live LangGraph monitor from real events; aggregation rules unchanged (accepted, 2026-12-04)
+- The dashboard can run both agents through the existing graph (`ReviewOptions.agent = "orchestrated"`,
+  `orchestration.graph.Orchestrator`). The graph was already parallel: both agent nodes are in the same
+  LangGraph superstep and the synchronous `invoke` runs them on a thread pool. This is now measured, not
+  assumed: `orchestration.events.WorkflowRecorder` records node start/finish with the worker thread, and
+  `stats["workflow"]` stores each node's interval and the agents' overlap. A barrier test
+  (`tests/unit/orchestration/test_workflow_events.py`) fails if the nodes ever run one after the other.
+- Agent stages come from an observation-only hook (`CodeReviewAgent(on_stage=...)`) that never changes
+  what the review does. Ingestion, static analysis and RAG are not a shared step: each agent node runs
+  its own pipeline, and the monitor says so instead of showing them before the graph.
+- Partial failure: an agent node that raises no longer stops the graph. The aggregator merges what the
+  other agent produced, marks the result partial and records `agent_status` / `agent_errors`. If both
+  fail, the run fails (`OrchestrationError`).
+- The aggregation rule is unchanged (same file + overlapping lines + same category; higher severity and
+  confidence kept; evidence, sources and agents combined). The aggregator only also records `members`
+  (agent, original id) so the dashboard can show findings before and after merging
+  (`stats["aggregation_trace"]`).
+- Transport: the dashboard's existing polling of `GET /api/reviews/{id}` (every 1.5 s) carries
+  `job.workflow`; no Server-Sent Events endpoint was added.

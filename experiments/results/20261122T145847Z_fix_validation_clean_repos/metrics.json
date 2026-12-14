@@ -1,0 +1,52 @@
+{
+ "requests": {
+  "baseline": {
+   "exit": 1,
+   "seconds": 38.1,
+   "status": "ran",
+   "tests": 635,
+   "failed": 1,
+   "skipped": 16
+  },
+  "fixes": 40,
+  "outcomes": {
+   "llm:no_regression_detected": 7,
+   "ruff:no_regression_detected": 13,
+   "ruff:regression_collection": 20
+  }
+ },
+ "flask": {
+  "baseline": {
+   "exit": 0,
+   "seconds": 8.5,
+   "status": "ran",
+   "tests": 494,
+   "failed": 0,
+   "skipped": 0
+  },
+  "fixes": 3,
+  "outcomes": {
+   "llm:no_regression_detected": 3
+  }
+ },
+ "pydantic": {
+  "baseline": {
+   "exit": 3,
+   "seconds": 27.9,
+   "status": "ran",
+   "tests": 1,
+   "failed": 1,
+   "skipped": 0
+  },
+  "fixes": 18,
+  "outcomes": {
+   "llm:no_regression_detected": 6,
+   "ruff:no_regression_detected": 12
+  }
+ },
+ "total": {
+  "llm:no_regression_detected": 16,
+  "ruff:no_regression_detected": 25,
+  "ruff:regression_collection": 20
+ }
+}

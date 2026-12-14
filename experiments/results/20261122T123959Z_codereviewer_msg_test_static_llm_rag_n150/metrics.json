@@ -1,0 +1,229 @@
+{
+  "task": "msg",
+  "n_samples": 150,
+  "n_evaluated": 150,
+  "n_failed": 0,
+  "failure_reasons": {},
+  "seconds": 763.5,
+  "findings_per_sample": 0.927,
+  "timing": {
+    "total_sec": {
+      "n": 150,
+      "mean": 5.0846,
+      "median": 4.5088,
+      "min": 0.0794,
+      "max": 20.7791
+    },
+    "static_analysis_sec": {
+      "n": 150,
+      "mean": 0.3571,
+      "median": 0.106,
+      "min": 0.0399,
+      "max": 15.6668
+    },
+    "rag_sec": {
+      "n": 150,
+      "mean": 0.0545,
+      "median": 0.0466,
+      "min": 0.0155,
+      "max": 0.2699
+    },
+    "llm_inference_sec": {
+      "n": 150,
+      "mean": 4.5343,
+      "median": 4.1802,
+      "min": 0.0,
+      "max": 16.7361
+    },
+    "validation_sec": {
+      "n": 150,
+      "mean": 0.019,
+      "median": 0.0038,
+      "min": 0.0,
+      "max": 0.4311
+    },
+    "other_sec": {
+      "n": 150,
+      "mean": 0.1197,
+      "median": 0.0657,
+      "min": 0.0086,
+      "max": 1.3898
+    },
+    "llm_rate_limit_wait_sec": {
+      "n": 150,
+      "mean": 0.0,
+      "median": 0.0,
+      "min": 0.0,
+      "max": 0.0
+    },
+    "conditions": {
+      "samples": 150,
+      "workers": 1,
+      "note": "per-sample review time; samples ran concurrently on `workers` workers"
+    }
+  },
+  "finding_categories": {
+    "error_handling": 18,
+    "standards": 29,
+    "edge_case": 8,
+    "documentation": 10,
+    "bug": 31,
+    "maintainability": 11,
+    "quality": 27,
+    "testing": 2,
+    "performance": 2,
+    "security": 1
+  },
+  "finding_rules_top20": {
+    "llm": 57,
+    "F401": 20,
+    "E703": 18,
+    "AST-MISSING-DOCSTRING": 6,
+    "F821": 6,
+    "F841": 5,
+    "E731": 3,
+    "PLW0603": 2,
+    "AST-DEEP-NESTING": 2,
+    "B904": 2,
+    "F405": 2,
+    "E722": 2,
+    "RADON-CC": 2,
+    "E701": 1,
+    "E711": 1,
+    "B007": 1,
+    "F811": 1,
+    "B019": 1,
+    "AST-TOO-MANY-PARAMS": 1,
+    "PERF401": 1
+  },
+  "llm_work": {
+    "mean_calls": 0.987,
+    "mean_input_tokens": 3840.5,
+    "mean_output_tokens": 1352.9,
+    "mean_total_sec": 5.085
+  },
+  "llm_funnel": {
+    "llm_items_schema_invalid": 0,
+    "llm_findings_raw": 183,
+    "llm_findings_valid": 83,
+    "llm_findings_actionable": 83,
+    "vague_dropped": 0,
+    "llm_findings_after_dedupe": 82,
+    "llm_rejected_by_reason": {
+      "outside_scope": 98,
+      "evidence_not_found": 2
+    }
+  },
+  "comment_coverage": 0.58,
+  "text_metrics": {
+    "title": {
+      "bleu4_smoothed": 0.944,
+      "rouge_l": 3.347,
+      "chrf": 7.361
+    },
+    "title_fix": {
+      "bleu4_smoothed": 1.759,
+      "rouge_l": 6.129,
+      "chrf": 10.975
+    },
+    "description": {
+      "bleu4_smoothed": 1.939,
+      "rouge_l": 6.334,
+      "chrf": 11.298
+    }
+  },
+  "bleu4_ci95_title_fix": [
+    1.411610452842416,
+    2.16098710516703
+  ],
+  "hit_rate_non_info": 0.58,
+  "sensitivity_without_cross_hunk_rules": {
+    "excluded_rules": [
+      "F401",
+      "F403",
+      "F405",
+      "F811",
+      "F821"
+    ],
+    "comment_coverage": 0.49333333333333335,
+    "text_metrics": {
+      "title": {
+        "bleu4_smoothed": 0.715,
+        "rouge_l": 2.528,
+        "chrf": 6.372
+      },
+      "title_fix": {
+        "bleu4_smoothed": 1.412,
+        "rouge_l": 5.015,
+        "chrf": 9.128
+      },
+      "description": {
+        "bleu4_smoothed": 1.693,
+        "rouge_l": 5.526,
+        "chrf": 9.944
+      }
+    },
+    "bleu4_ci95_title_fix": [
+      1.1041625520611695,
+      1.789613583591993
+    ],
+    "hit_rate_non_info": 0.49333333333333335
+  },
+  "experiment": {
+    "configuration": {
+      "key": "static_llm_rag",
+      "letter": "D",
+      "label": "Static + LLM + RAG",
+      "static": true,
+      "llm": true,
+      "rag": true,
+      "mode": "full"
+    },
+    "benchmark": "codereviewer_msg",
+    "dataset": "CodeReviewer (Python)",
+    "split": "test",
+    "sampling_seed": 42,
+    "limit": 150,
+    "sample_count": 150,
+    "sample_fingerprint": "f9a50630be4aa62b",
+    "n_evaluated": 150,
+    "n_failed": 0,
+    "llm": {
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "temperature": 0.0,
+      "seed": 42,
+      "max_tokens": 4096
+    },
+    "rag": {
+      "top_k": 6,
+      "guideline_k": 2,
+      "embedding_model": "hashing",
+      "vector_store": "memory",
+      "structural_context": true,
+      "max_context_chars": 8000
+    },
+    "static_analyzers": [
+      "ruff",
+      "radon",
+      "ast",
+      "secrets"
+    ],
+    "classifier": null,
+    "confidence_threshold": 0.3,
+    "include_info": true,
+    "evaluation_rules": {
+      "comment": "top-ranked finding: title + recommendation (variant title_fix)",
+      "text_metric_scale": "BLEU-4, ROUGE-L, chrF in 0-100; coverage in 0-1"
+    },
+    "prompt_versions": {
+      "system": "1.0",
+      "review": "1.1"
+    },
+    "llm_cache_reused": false,
+    "group_id": "abl-20261122T121352Z",
+    "repeat": 1,
+    "repeats": 1,
+    "timestamp": "2026-11-22T12:54:00.492299+00:00"
+  }
+}

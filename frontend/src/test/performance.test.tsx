@@ -135,13 +135,14 @@ describe("performance page", () => {
     expect(screen.getByText("Time per stage")).toBeInTheDocument();
   });
 
-  it("shows unavailable values, never zero, for what was not measured", async () => {
+  it("leaves out what was not measured instead of showing Unavailable or zero", async () => {
     vi.stubGlobal("fetch", mockFetch(API).fn);
     renderAt("/performance");
-    const tile = (await screen.findByText("LLM inference")).closest("div")!;
-    expect(within(tile).getByText("Unavailable")).toBeInTheDocument();
-    expect(within(tile).queryByText("0.00s")).not.toBeInTheDocument();
-    expect(await screen.findByText(/Not measured in this run:.*LLM inference/)).toBeInTheDocument();
+    expect(await screen.findByText("Total time")).toBeInTheDocument();
+    expect(screen.queryByText("LLM inference")).not.toBeInTheDocument(); // not measured in this review
+    const tiles = screen.getByText("Total time").closest("div.grid")!;
+    expect(within(tiles as HTMLElement).queryAllByText("Unavailable")).toHaveLength(0);
+    expect(screen.queryByText(/Not measured in this run/)).not.toBeInTheDocument();
   });
 
   it("explains an empty token chart instead of plotting zeros", async () => {
@@ -150,23 +151,19 @@ describe("performance page", () => {
     expect(await screen.findByText(/No run has token counts yet/)).toBeInTheDocument();
   });
 
-  it("shows benchmark statistics and marks comparison gaps as N/A", async () => {
+  it("no longer shows benchmark history or the original-vs-improved comparison", async () => {
     vi.stubGlobal("fetch", mockFetch(API).fn);
     renderAt("/performance");
-    expect(await screen.findByText("Small (1-100 lines)")).toBeInTheDocument();
-    expect(screen.getByText("15/15")).toBeInTheDocument();
-    expect(await screen.findByText("N/A")).toBeInTheDocument();
-    expect(screen.getByText("improved run missing: run it")).toBeInTheDocument();
+    expect(await screen.findByText("Total time")).toBeInTheDocument();
+    expect(screen.queryByText("Benchmark history")).not.toBeInTheDocument();
+    expect(screen.queryByText("Original vs improved")).not.toBeInTheDocument();
+    expect(screen.queryByText("N/A")).not.toBeInTheDocument();
   });
 
-  it("copes with no data at all", async () => {
-    vi.stubGlobal(
-      "fetch",
-      mockFetch({ ...API, "GET /api/performance/reviews": [], "GET /api/performance/benchmarks": [] }).fn,
-    );
+  it("copes with no reviews", async () => {
+    vi.stubGlobal("fetch", mockFetch({ ...API, "GET /api/performance/reviews": [] }).fn);
     renderAt("/performance");
     expect(await screen.findByText("No reviews yet")).toBeInTheDocument();
-    expect(await screen.findByText("No benchmark runs yet")).toBeInTheDocument();
   });
 
   it("states the free-tier data notice", async () => {
