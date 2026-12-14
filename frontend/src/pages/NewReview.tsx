@@ -380,11 +380,19 @@ export default function NewReview() {
         </Card>
 
         <Card title="LLM">
+          {llm?.public_demo && (
+            <p className="mb-3 rounded-lg bg-accent-wash px-3 py-2 text-xs text-ink" data-testid="public-demo">
+              Public demo: no LLM key is configured, so reviews run static analysis, the LangGraph
+              agents and the aggregator, and the LLM step returns no findings. Run the project locally
+              with Groq or Ollama for LLM reviews. The Evaluation page shows the real Groq results.
+            </p>
+          )}
           <label className="block text-xs text-ink-3" htmlFor="provider">
             Provider
           </label>
           <select
             id="provider"
+            disabled={llm?.public_demo}
             value={options.provider ?? ""}
             onChange={(e) => {
               const value = (e.target.value || null) as LLMProviderName | null;
@@ -395,7 +403,7 @@ export default function NewReview() {
             className="mt-1 w-full rounded-lg border border-line bg-surface px-2 py-1.5 text-sm text-ink disabled:opacity-50"
           >
             <option value="">Server default ({llm?.provider ?? "none"})</option>
-            {(llm?.selectable_providers ?? (["groq", "gemini", "ollama"] as LLMProviderName[])).map((p) => (
+            {(llm?.public_demo ? [] : (llm?.selectable_providers ?? (["groq", "gemini", "ollama"] as LLMProviderName[]))).map((p) => (
               <option key={p} value={p}>
                 {PROVIDERS[p]?.title ?? p}
               </option>

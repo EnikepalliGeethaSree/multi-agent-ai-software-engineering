@@ -146,6 +146,9 @@ class Settings(BaseSettings):
     datasets: DatasetSettings = DatasetSettings()
     classifier: ClassifierSettings = ClassifierSettings()
     bugs: BugSettings = BugSettings()
+    # Public hosted demo (MARL_PUBLIC_DEMO=true): every review uses the server's provider, the
+    # dashboard cannot switch to another one, and local git repositories are refused.
+    public_demo: bool = False
 
 
 def _deep_merge(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]:

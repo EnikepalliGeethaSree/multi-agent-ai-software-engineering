@@ -359,6 +359,7 @@ export interface LLMStatus {
   provider: string;
   server_provider?: string;
   selectable_providers?: LLMProviderName[];
+  public_demo?: boolean;
   local?: boolean;
   model: string | null;
   requests_per_minute: number | null;

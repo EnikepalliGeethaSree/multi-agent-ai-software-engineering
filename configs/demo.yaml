@@ -1,0 +1,22 @@
+# Public hosted demo (Hugging Face Space). Load on top of configs/default.yaml with
+# `--config configs/demo.yaml`; set MARL_PUBLIC_DEMO=true so visitors cannot switch provider.
+# No API key: the LLM step uses the offline mock provider and returns no findings, so every
+# finding shown comes from static analysis. Real LLM results are on the Evaluation page.
+llm:
+  provider: mock
+  model: null
+  requests_per_minute: null
+  tokens_per_minute: null
+
+rag:
+  vector_store: chroma
+  persist_dir: data/chroma
+  embedding_model: hashing
+
+ingestion:
+  max_zip_bytes: 20971520            # 20 MB compressed: a small shared machine
+  max_uncompressed_bytes: 104857600  # 100 MB
+  max_files: 5000
+
+review:
+  concurrency: 2

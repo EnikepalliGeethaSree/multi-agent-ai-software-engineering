@@ -415,3 +415,16 @@ def test_review_options_accept_groq_as_provider() -> None:
 
     assert ReviewOptions(provider="groq").provider == "groq"
     assert ReviewOptions(provider="ollama").provider == "ollama"
+
+
+def test_public_demo_locks_the_provider(settings: Settings, paths: dict[str, Path]) -> None:
+    settings.public_demo = True
+    with TestClient(create_app(settings, paths["jobs"], paths["results"], paths["dist"])) as c:
+        status = c.get("/api/llm/status", params={"provider": "groq"}).json()
+        assert status["public_demo"] is True
+        assert status["provider"] == "mock" and status["selectable_providers"] == ["mock"]
+        assert c.get("/api/health").json()["local_git"] is False
+        options = json.dumps({"mode": "full", "provider": "groq"})
+        job = c.post("/api/reviews", data={"snippet": CODE, "options": options}).json()
+        body = wait_done(c, job["id"])
+        assert body["job"]["status"] == "done" and body["job"]["provider"] == "mock"

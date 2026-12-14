@@ -272,6 +272,8 @@ def create_app(
     allow_local_git: bool = True,
 ) -> FastAPI:
     settings = settings or load_settings()
+    if settings.public_demo:
+        allow_local_git = False  # a public site must never read the host's file system
     jobs_dir = jobs_dir or PROJECT_ROOT / "data" / "jobs"
     results_dir = results_dir or PROJECT_ROOT / "experiments" / "results"
     frontend_dir = frontend_dir or PROJECT_ROOT / "frontend" / "dist"
@@ -307,7 +309,7 @@ def create_app(
 
     def settings_for(provider: str | None) -> Settings:
         """Server settings, or a copy using a provider the dashboard picked for one review."""
-        if not provider:
+        if not provider or settings.public_demo:
             return settings
         try:
             return with_provider(settings, provider)
@@ -321,7 +323,10 @@ def create_app(
         info: dict[str, Any] = {
             "provider": llm.provider,
             "server_provider": settings.llm.provider,
-            "selectable_providers": sorted(SELECTABLE_PROVIDERS),
+            "selectable_providers": (
+                [settings.llm.provider] if settings.public_demo else sorted(SELECTABLE_PROVIDERS)
+            ),
+            "public_demo": settings.public_demo,
             "local": llm.provider == "ollama",
             "model": llm.model,
             "requests_per_minute": llm.requests_per_minute,

@@ -343,7 +343,7 @@ class JobManager:
     def _job_settings(self, options: ReviewOptions) -> Settings:
         s = (
             with_provider(self.settings, options.provider)
-            if options.provider
+            if options.provider and not self.settings.public_demo
             else self.settings.model_copy(deep=True)
         )
         s.review.mode = options.mode
