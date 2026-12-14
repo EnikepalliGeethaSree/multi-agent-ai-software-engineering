@@ -1,0 +1,12 @@
+# Render Blueprint: hosts the dashboard in public demo mode (no API key; see configs/demo.yaml).
+services:
+  - type: web
+    name: multi-agent-ai-assistant
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: PORT
+        value: "7860"
